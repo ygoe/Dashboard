@@ -1,0 +1,24 @@
+{
+  "projectName": "dashboard2",
+  "keepUnminifiedFiles": true,
+  "files": [
+    {
+      "name": "src/css/dashboard.scss"
+    },
+    {
+      "name": "src/css/dashboard-witheditor.scss"
+    },
+    {
+      "name": "src/js/dashboard.js"
+    },
+    {
+      "name": "src/js/dashboard-witheditor.js"
+    },
+    {
+      "name": "test/css/page.scss"
+    },
+    {
+      "name": "test/js/page.js"
+    }
+  ]
+}

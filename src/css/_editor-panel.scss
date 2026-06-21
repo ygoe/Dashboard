@@ -1,0 +1,753 @@
+div.dashboard-edit-panel
+{
+	// Calculate lightness values from light factor:
+	// - start with the base lightness
+	// - add the factor towards 100% (only if the factor is > 0)
+	// - subtract the negative factor towards 0% (only if the factor is < 0)
+	--dashboard-editor-hover-l: calc(var(--dashboard-editor-l)
+		+ max(0%, (100% - var(--dashboard-editor-l)) * var(--dashboard-editor-hover-light))
+		- max(0%, var(--dashboard-editor-l) * (0 - (var(--dashboard-editor-hover-light)))));
+	--dashboard-editor-active-l: calc(var(--dashboard-editor-l)
+		+ max(0%, (100% - var(--dashboard-editor-l)) * var(--dashboard-editor-active-light))
+		- max(0%, var(--dashboard-editor-l) * (0 - (var(--dashboard-editor-active-light)))));
+	--dashboard-editor-active-hover-l: calc(var(--dashboard-editor-l)
+		+ max(0%, (100% - var(--dashboard-editor-l)) * var(--dashboard-editor-active-hover-light))
+		- max(0%, var(--dashboard-editor-l) * (0 - (var(--dashboard-editor-active-hover-light)))));
+	--dashboard-editor-button-active-l: calc(var(--dashboard-editor-l)
+		+ max(0%, (100% - var(--dashboard-editor-l)) * var(--dashboard-editor-button-active-light))
+		- max(0%, var(--dashboard-editor-l) * (0 - (var(--dashboard-editor-button-active-light)))));
+
+	--dashboard-editor-content-l: calc(var(--dashboard-editor-l)
+		+ max(0%, (100% - var(--dashboard-editor-l)) * var(--dashboard-editor-content-light))
+		- max(0%, var(--dashboard-editor-l) * (0 - (var(--dashboard-editor-content-light)))));
+	--dashboard-editor-content-hover-l: calc(var(--dashboard-editor-l)
+		+ max(0%, (100% - var(--dashboard-editor-l)) * var(--dashboard-editor-content-hover-light))
+		- max(0%, var(--dashboard-editor-l) * (0 - (var(--dashboard-editor-content-hover-light)))));
+	--dashboard-editor-content-active-l: calc(var(--dashboard-editor-l)
+		+ max(0%, (100% - var(--dashboard-editor-l)) * var(--dashboard-editor-content-active-light))
+		- max(0%, var(--dashboard-editor-l) * (0 - (var(--dashboard-editor-content-active-light)))));
+	--dashboard-editor-content-active-hover-l: calc(var(--dashboard-editor-l)
+		+ max(0%, (100% - var(--dashboard-editor-l)) * var(--dashboard-editor-content-active-hover-light))
+		- max(0%, var(--dashboard-editor-l) * (0 - (var(--dashboard-editor-content-active-hover-light)))));
+
+	--dashboard-editor-content-button-l: calc(var(--dashboard-editor-l)
+		+ max(0%, (100% - var(--dashboard-editor-l)) * var(--dashboard-editor-content-button-light))
+		- max(0%, var(--dashboard-editor-l) * (0 - (var(--dashboard-editor-content-button-light)))));
+	--dashboard-editor-content-button-hover-l: calc(var(--dashboard-editor-l)
+		+ max(0%, (100% - var(--dashboard-editor-l)) * var(--dashboard-editor-content-button-hover-light))
+		- max(0%, var(--dashboard-editor-l) * (0 - (var(--dashboard-editor-content-button-hover-light)))));
+	--dashboard-editor-content-button-active-l: calc(var(--dashboard-editor-l)
+		+ max(0%, (100% - var(--dashboard-editor-l)) * var(--dashboard-editor-content-button-active-light))
+		- max(0%, var(--dashboard-editor-l) * (0 - (var(--dashboard-editor-content-button-active-light)))));
+
+	--dashboard-editor-content-button-prop-l: calc(var(--dashboard-editor-l)
+		+ max(0%, (100% - var(--dashboard-editor-l)) * var(--dashboard-editor-content-button-prop-light))
+		- max(0%, var(--dashboard-editor-l) * (0 - (var(--dashboard-editor-content-button-prop-light)))));
+	--dashboard-editor-content-button-prop-hover-l: calc(var(--dashboard-editor-l)
+		+ max(0%, (100% - var(--dashboard-editor-l)) * var(--dashboard-editor-content-button-prop-hover-light))
+		- max(0%, var(--dashboard-editor-l) * (0 - (var(--dashboard-editor-content-button-prop-hover-light)))));
+	--dashboard-editor-content-button-prop-active-l: calc(var(--dashboard-editor-l)
+		+ max(0%, (100% - var(--dashboard-editor-l)) * var(--dashboard-editor-content-button-prop-active-light))
+		- max(0%, var(--dashboard-editor-l) * (0 - (var(--dashboard-editor-content-button-prop-active-light)))));
+
+	// Construct complete colors
+	--dashboard-editor: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-l));
+	--dashboard-editor-hover: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-hover-l));
+	--dashboard-editor-active: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-active-l));
+	--dashboard-editor-active-hover: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-active-hover-l));
+	--dashboard-editor-button-active: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-button-active-l));
+	--dashboard-editor-content: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-content-l));
+	--dashboard-editor-content-hover: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-content-hover-l));
+	--dashboard-editor-content-active: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-content-active-l));
+	--dashboard-editor-content-active-hover: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-content-active-hover-l));
+	--dashboard-editor-content-button: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-content-button-l));
+	--dashboard-editor-content-button-hover: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-content-button-hover-l));
+	--dashboard-editor-content-button-active: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-content-button-active-l));
+	--dashboard-editor-content-button-prop: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-content-button-prop-l));
+	--dashboard-editor-content-button-prop-hover: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-content-button-prop-hover-l));
+	--dashboard-editor-content-button-prop-active: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-content-button-prop-active-l));
+
+	background-color: var(--dashboard-editor);
+
+	div.items
+	{
+		flex-grow: 4;   // Shares height with div.properties flex-grow
+		flex-basis: 0;
+		display: flex;
+		flex-direction: column;
+		//div.items-buttons
+		//{
+		//}
+		div.items-tree
+		{
+			flex-grow: 1;
+			flex-basis: 0;
+			background-color: var(--dashboard-editor-content);
+			color: #e0e0e0;
+			.tree-item
+			{
+				.content
+				{
+					&:hover,
+					&.hover
+					{
+						background-color: var(--dashboard-editor-content-hover);
+					}
+					&.selected
+					{
+						background-color: var(--dashboard-editor-content-active);
+						color: #f0f0f0;
+						&:hover,
+						&.hover
+						{
+							background-color: var(--dashboard-editor-content-active-hover);
+						}
+					}
+					.icon
+					{
+						&:first-child
+						{
+							filter: invert(1);
+						}
+					}
+				}
+			}
+		}
+	}
+	div.properties-divider
+	{
+		//background-color: rgb(255, 255, 255, 0.1);
+		height: 7px;
+		//font-size: 6px;
+		//line-height: 6px;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		cursor: ns-resize;
+		-webkit-user-select: none;
+		user-select: none;
+		transition: background-color 0.2s;
+		svg rect
+		{
+			fill: rgb(255, 255, 255, 0.3);
+		}
+		&:hover
+		{
+			background-color: var(--dashboard-editor-hover);
+			transition: background-color 0s;
+			svg rect
+			{
+				fill: rgb(255, 255, 255, 0.5);
+			}
+		}
+	}
+	div.properties
+	{
+		flex-grow: 6;   // Shares height with div.items flex-grow
+		flex-basis: 0;
+		display: flex;
+		flex-direction: column;
+		-webkit-user-select: none;
+		user-select: none;
+		background-color: var(--dashboard-editor-content);
+		color: #e0e0e0;
+		padding-top: 1px;
+		div.simple-message
+		{
+			padding: 15px;
+			font-style: italic;
+		}
+	}
+	div.properties-title
+	{
+		flex-grow: 0;
+		padding: 3px 6px 4px;
+		overflow: hidden;
+		position: relative;
+		height: 30px;
+		> div
+		{
+			position: absolute;
+			right: 1px;   // align with property row buttons
+			min-width: 100%;   // keet at least as wide as the parent to left-align shorter content, but clip longer content on the left side
+			white-space: nowrap;
+		}
+		span //:not(:first-child)
+		{
+			margin-left: 6px;   // space between segments and also before the first (as title left padding for absolute positioning which ignores the padding)
+		}
+		span:last-child
+		{
+			margin-right: 5px;   // extend right margin after text to 6px (1px comes from the positioning; buttons have no margin)
+		}
+		span.link
+		{
+			cursor: pointer;
+			transition: color 0.2s;
+			&:hover
+			{
+				color: #ffffff;
+				transition: color 0s;
+			}
+		}
+		span.properties-path-separator svg
+		{
+			width: 5px;
+			height: 9px;
+			polyline
+			{
+				stroke: #e0e0e0;
+				stroke-width: 1.2px;
+			}
+		}
+		button
+		{
+			margin-right: 1px;
+			height: 22px;
+			border-radius: 0;
+			border: none;
+			background-color: var(--dashboard-editor-content-button);
+			padding: 1px 6px;
+			color: #e0e0e0;
+			cursor: pointer;
+			font-family: inherit;
+			font-weight: inherit;
+			font-style: inherit;
+			font-size: inherit;
+			svg
+			{
+				display: block;
+				width: 10px;
+				height: 10px;
+				margin: auto;
+			}
+			svg path
+			{
+				fill: #e0e0e0;   // this button's color
+			}
+			&[disabled]
+			{
+				background-color: transparent;
+				cursor: default;
+				svg path
+				{
+					fill: rgb(255, 255, 255, 0.2);
+				}
+			}
+			&:hover:not([disabled])
+			{
+				background-color: var(--dashboard-editor-content-button-hover);
+				svg path
+				{
+					fill: #f0f0f0;   // div.properties-group-header color
+				}
+			}
+			&:active:not([disabled])
+			{
+				background-color: var(--dashboard-editor-content-button-active);
+			}
+		}
+	}
+	div.properties-group-header
+	{
+		flex-grow: 0;
+		padding: 5px 6px;
+		cursor: pointer;
+		background-color: var(--dashboard-editor);
+		color: #f0f0f0;
+		transition: background-color 0.2s;
+		&:hover
+		{
+			background-color: var(--dashboard-editor-hover);
+			transition: background-color 0s;
+		}
+		&.active
+		{
+			background-color: var(--dashboard-editor-active);
+			&:hover
+			{
+				background-color: var(--dashboard-editor-active-hover);
+			}
+		}
+		svg
+		{
+			filter: invert(1);
+		}
+	}
+	div.properties-group
+	{
+		position: relative;   // required to determine scroll position of advanced toggle
+		transition: flex-grow 0.2s;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		margin-bottom: 1px;
+		border-left: 3px solid var(--dashboard-editor-active);
+		flex-basis: 0;
+		flex-grow: 0;
+		&.expanded
+		{
+			flex-grow: 1;
+		}
+		div.property
+		{
+			display: flex;
+			align-items: center;
+			padding: 1px 1px;
+			min-height: 26px;
+			transition: background-color 0.2s;
+			&:hover
+			{
+				background-color: var(--dashboard-editor-content-hover);
+				transition: background-color 0s;
+			}
+			div.label
+			{
+				flex-basis: 0;
+				flex-grow: 1;
+				hyphens: none;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				margin-left: 5px;
+				margin-right: 4px;
+				hyphens: auto;
+			}
+			&.inactive
+			{
+				opacity: 0.5;
+				div.label
+				{
+					text-decoration: line-through;
+				}
+			}
+			&.experimental
+			{
+				.label
+				{
+					padding: 2px 0;
+					text-decoration: underline wavy var(--dashboard-editor-experimental-property);
+					text-underline-offset: 2px;
+				}
+			}
+			div.value
+			{
+				flex-basis: 0;
+				flex-grow: 1;
+				white-space: nowrap;
+				hyphens: none;
+				overflow: hidden;
+				> div
+				{
+					overflow: hidden;
+					text-overflow: ellipsis;
+					&.enum-buttons
+					{
+						display: flex;
+						flex-wrap: wrap;
+						gap: 1px;
+						> button
+						{
+							margin: 0;
+						}
+					}
+				}
+				input[type=text]
+				{
+					height: 22px;
+					padding: 0 1px 0 0;   // align left with other content; keep cursor visible at right end
+					background-color: var(--dashboard-editor-content-button);
+					color: inherit;
+					font-family: inherit;
+					font-size: inherit;
+					&:focus
+					{
+						background-color: rgb(255, 255, 255, 0.08);
+					}
+				}
+				button
+				{
+					margin-right: 1px;
+					height: 22px;
+					border-radius: 0;
+					border: none;
+					background-color: var(--dashboard-editor-content-button);
+					padding: 1px 6px;
+					color: #c0c0c0;
+					cursor: pointer;
+					font-family: inherit;
+					font-weight: inherit;
+					font-style: inherit;
+					font-size: inherit;
+					svg.option-icon
+					{
+						opacity: 0.8;
+						filter: invert(1);
+					}
+					svg:not(.option-icon)
+					{
+						display: block;
+						width: 10px;
+						height: 10px;
+						margin: auto;
+					}
+					svg:not(.option-icon) path
+					{
+						fill: #c0c0c0;   // this button's color
+					}
+					&[disabled]
+					{
+						background-color: transparent;
+						cursor: default;
+						svg.option-icon
+						{
+							opacity: 0.7;
+						}
+						svg:not(.option-icon) path
+						{
+							fill: rgb(255, 255, 255, 0.2);
+						}
+					}
+					&:hover:not([disabled])
+					{
+						background-color: var(--dashboard-editor-content-button-hover);
+						svg:not(.option-icon) path
+						{
+							fill: #f0f0f0;   // div.properties-group-header color
+						}
+					}
+					&:active:not([disabled])
+					{
+						background-color: var(--dashboard-editor-content-button-active);
+					}
+					&.active
+					{
+						background-color: var(--dashboard-editor-content-active);
+						color: white;
+						&:hover
+						{
+							background-color: var(--dashboard-editor-content-active-hover);
+						}
+						svg.option-icon
+						{
+							opacity: inherit;
+						}
+					}
+				}
+				input + button
+				{
+					margin-left: 1px;
+				}
+				.ff-toggle-switch
+				{
+					display: block;
+				}
+			}
+			button.set-toggle
+			{
+				margin-right: 4px;
+				width: 22px;
+				height: 22px;
+				border-radius: 0;
+				border: none;
+				background-color: var(--dashboard-editor-content-button);
+				padding: 0;
+				cursor: pointer;
+				svg
+				{
+					display: block;
+					width: 10px;
+					height: 10px;
+					margin: auto;
+				}
+				svg path
+				{
+					fill: transparent;
+				}
+				&[disabled]
+				{
+					cursor: default;
+				}
+				&:hover:not([disabled])
+				{
+					background-color: var(--dashboard-editor-content-button-hover);
+				}
+				&:active:not([disabled])
+				{
+					background-color: var(--dashboard-editor-content-button-active);
+				}
+				&.active
+				{
+					svg path
+					{
+						fill: var(--dashboard-editor-property-set);
+					}
+					&[disabled]
+					{
+						svg path
+						{
+							fill: var(--dashboard-editor-property-required);
+						}
+					}
+				}
+				&:not(.active)
+				{
+					cursor: unset;
+					visibility: hidden;
+				}
+			}
+		}
+		div.button-property
+		{
+			display: flex;
+			padding: 1px 1px 1px 5px;
+			button
+			{
+				height: 22px;
+				border-radius: 0;
+				border: none;
+				background-color: var(--dashboard-editor-content-button-prop);
+				padding: 1px 6px;
+				color: #e0e0e0;
+				cursor: pointer;
+				font-family: inherit;
+				font-weight: inherit;
+				font-style: inherit;
+				font-size: inherit;
+				&:hover:not([disabled])
+				{
+					background-color: var(--dashboard-editor-content-button-prop-hover);
+					color: white;
+				}
+				&:active:not([disabled])
+				{
+					background-color: var(--dashboard-editor-content-button-prop-active);
+				}
+			}
+		}
+		div.advanced-toggle
+		{
+			padding: 6px 6px 3px;
+			a
+			{
+				cursor: pointer;
+				opacity: 0.5;
+				transition: opacity 0.2s;
+				&:hover,
+				&:focus
+				{
+					opacity: 0.6;
+					transition: opacity 0s;
+				}
+				// Expander icon borrowed from Frontfire's Tree
+				.expander
+				{
+					display: inline-block;
+					box-sizing: border-box;   // reverted to content-box at the <a> element by the no-frontfire CSS class at a parent level (.dashboard-edit-panel)
+					width: 16px;
+					padding-left: 1px;
+					.expander-icon
+					{
+						display: inline-block;
+						width: 6px;
+						height: 6px;
+						vertical-align: 2px;
+						border-right: 1px solid currentColor;
+						border-bottom: 1px solid currentColor;
+						transform: rotate(-45deg);
+						transform-origin: 4px 4px;
+						transition: transform var(--animation-duration) var(--animation-function), border-color var(--animation-duration) var(--animation-function);
+					}
+				}
+				svg
+				{
+					width: 10px;
+					height: 10px;
+					margin-right: 1px;   // add a little space to the closing parenthesis
+					path
+					{
+						fill: #e0e0e0;   // div.properties color
+					}
+				}
+			}
+			&.expanded a .expander .expander-icon
+			{
+				transform: rotate(45deg);
+			}
+			// Hide count summary when expanded (the set properties are already visible)
+			&.expanded .advanced-set-count
+			{
+				display: none;
+			}
+		}
+		// Hide advanced properties after an advanced toggle that is not expanded
+		div.advanced-toggle:not(.expanded) ~ div.property
+		{
+			display: none;
+		}
+	}
+	div.sub-objects-list
+	{
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		flex-basis: 0;
+		flex-grow: 1;
+		div.sub-object
+		{
+			display: flex;
+			align-items: center;
+			padding: 1px 1px;
+			min-height: 26px;
+			transition: background-color 0.2s;
+			&:hover
+			{
+				background-color: var(--dashboard-editor-content-hover);
+				transition: background-color 0s;
+			}
+			div.label
+			{
+				flex-basis: 0;
+				flex-grow: 1;
+				hyphens: none;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				padding-left: 5px;
+				&.link
+				{
+					cursor: pointer;
+					transition: color 0.2s;
+					&:hover
+					{
+						color: #ffffff;
+						transition: color 0s;
+					}
+				}
+			}
+			button.delete-object
+			{
+				margin-left: 4px;
+				width: 22px;
+				height: 22px;
+				border-radius: 0;
+				border: none;
+				background-color: var(--dashboard-editor-content-button);
+				padding: 0;
+				cursor: pointer;
+				svg
+				{
+					display: block;
+					width: 10px;
+					height: 10px;
+					margin: auto;
+				}
+				svg path
+				{
+					fill: #c0c0c0;
+				}
+				&:hover
+				{
+					background-color: var(--dashboard-editor-content-button-hover);
+					svg path
+					{
+						fill: #f0f0f0;
+					}
+				}
+				&:active
+				{
+					background-color: var(--dashboard-editor-content-button-active);
+				}
+			}
+		}
+	}
+
+	// Button toolbars above the items tree view and the subobjects list
+	div.items div.items-buttons,
+	div.sub-objects-list-buttons
+	{
+		background-color: var(--dashboard-editor);
+		button
+		{
+			border-radius: 0;
+			border: none;
+			border-right: solid 1px var(--dashboard-editor-content);
+			background-color: var(--dashboard-editor);
+			padding: 5px 6px;   // same as div.properties-group-header
+			color: #e0e0e0;
+			cursor: pointer;
+			font-family: inherit;
+			font-weight: inherit;
+			font-style: inherit;
+			font-size: inherit;
+			svg
+			{
+				width: 10px;
+				height: 10px;
+				margin-right: 6px;
+			}
+			svg path
+			{
+				fill: #e0e0e0;   // div.properties color
+			}
+			&:hover
+			{
+				background-color: var(--dashboard-editor-hover);
+			}
+			&:active,
+			&.active
+			{
+				background-color: var(--dashboard-editor-button-active);
+			}
+			&:hover,
+			&:active,
+			&.active
+			{
+				color: #f0f0f0;   // div.properties-group-header color
+				svg path
+				{
+					fill: #f0f0f0;
+				}
+			}
+		}
+	}
+}
+div.new-item-menu
+{
+	display: flex;
+	flex-direction: column;
+	div.label
+	{
+		padding: 4px 10px 0px 6px;
+		font-style: italic;
+		opacity: 0.7;
+	}
+	div.type-button
+	{
+		padding: 4px 10px 4px 6px;
+		cursor: pointer;
+		transition: background-color 0.2s;
+		&:hover
+		{
+			background-color: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-l), 0.1);
+			transition: background-color 0s;
+		}
+	}
+	div.separator
+	{
+		//margin-top: 8px;
+		border-top: 1px solid hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-l));
+	}
+}
+html.detached-edit-container
+{
+	overflow-y: hidden;
+	body
+	{
+		position: fixed;
+		top: 0;
+		left: 0;
+		bottom: 0;
+		right: 0;
+		background-color: hsl(var(--dashboard-editor-h), var(--dashboard-editor-s), var(--dashboard-editor-l));
+		display: flex;
+		flex-direction: column;
+		cursor: default;
+	}
+}

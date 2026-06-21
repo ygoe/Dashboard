@@ -1,0 +1,26 @@
+.dashboard-container .edit-mode
+{
+	// Prevent content selection while dragging items across the dashboard
+	-webkit-user-select: none;
+	user-select: none;
+	// Only allow vertical panning with touch, horizontal movements are used to start dragging items
+	// over the dashboard layout
+	touch-action: pan-y;
+}
+.dashboard-container .edit-mode a
+{
+	pointer-events: none;
+}
+
+.dashboard-drop-gap
+{
+	position: relative;
+	// Only enable the following styles to see where the gaps are. This will change the layout
+	// because the gap elements take their space and push other items aside in some layouts.
+	// The hit test rectangle is extended over the actual element area by code to increase the hit
+	// test area virtually without affecting the layout.
+	//z-index: 99;
+	//background-color: rgb(255, 0, 0, 0.3);
+	//min-width: 2px;
+	//min-height: 2px;
+}

@@ -1,0 +1,51 @@
+:root
+{
+	// Base color of the dashboard editor panel
+	--dashboard-editor-h: 226;
+	--dashboard-editor-s: 35%;
+	--dashboard-editor-l: 36%;
+
+	// Lightness factors (-1 is black, 0 is unchanged, 1 is white):
+	// Main level elements
+	--dashboard-editor-hover-light: 0.06;
+	--dashboard-editor-active-light: 0.18;
+	--dashboard-editor-active-hover-light: 0.24;
+	--dashboard-editor-button-active-light: 0.12;
+
+	// Content areas: Items tree view, properties list
+	--dashboard-editor-content-light: -0.18;
+	--dashboard-editor-content-hover-light: -0.06;
+	--dashboard-editor-content-active-light: 0.12;
+	--dashboard-editor-content-active-hover-light: 0.18;
+
+	// The buttons in the property area
+	--dashboard-editor-content-button-light: -0.18;
+	--dashboard-editor-content-button-hover-light: -0.27;
+	--dashboard-editor-content-button-active-light: -0.4;
+
+	// The button of a button-type property, it needs to be visible to indicate an active area
+	--dashboard-editor-content-button-prop-light: 0.12;
+	--dashboard-editor-content-button-prop-hover-light: 0.18;
+	--dashboard-editor-content-button-prop-active-light: 0.12;
+
+	// The color indicates a set property (vs. an unset property that has its default value)
+	//--dashboard-editor-property-set: #f25a5a;
+	--dashboard-editor-property-set: hsl(40, 85%, 60%);
+	--dashboard-editor-property-required: rgb(255, 255, 255, 0.2);
+
+	// The color indicates an experimental property
+	--dashboard-editor-experimental-property: hsl(40, 85%, 60%, 0.6);
+
+	// Element hover and selection border colors
+	--dashboard-item-hover: rgb(0, 0, 255, 0.15);
+	--dashboard-item-selected: rgb(0, 0, 255, 0.3);
+	--dashboard-item-selected-hover: rgb(0, 0, 255, 0.4);
+}
+
+.dark
+{
+	// Element hover and selection border colors
+	--dashboard-item-hover: rgb(0, 128, 255, 0.35);
+	--dashboard-item-selected: rgb(0, 128, 255, 0.6);
+	--dashboard-item-selected-hover: rgb(0, 128, 255, 0.7);
+}
