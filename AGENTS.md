@@ -97,3 +97,14 @@ The dashboard core is data-agnostic. A **data manager** bridges items to a live 
 - Print/preview is a first-class mode: `dashboard-vertical.js` contains the page-pagination logic for printing (A4, headers/footers, scaling). Changes to vertical layout must keep print mode working.
 - Indentation is **tabs**, license header (BSD-style, "Copyright (c) ... Yves Goergen") tops each entry file.
 - `.local/` (design sources, notes) is gitignored. `.local/Katmai-Anpassungen.txt` tracks migration steps required in the consuming Katmai app on the next dashboard upgrade — consult it when making breaking API/naming changes.
+
+## Comment policy
+
+- Only comment code whose purpose isn't obvious from naming.
+- One short line per comment; no full sentences, no trailing periods.
+- Never restate what the code does ("// increment counter").
+- Don't add comments to code that had none, unless the logic is non-obvious.
+- Preserve existing comments verbatim unless they become incorrect.
+- Don't compare with a previous version of the code, only mention what is there now.
+- When mentioning a code symbol (e.g. an enum flag like "Complete") that happens to be an adjective or other existing word, preserve the symbol's casing for differentiation.
+- Never use EN-DASH (U+2013), EM-DASH (U+2014) or MINUS (U+2212) in code comments.

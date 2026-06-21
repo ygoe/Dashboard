@@ -167,6 +167,7 @@ function Plot(container, options) {
 	const labelHPadding = 2;
 	let lastDrawnBars = new Map();
 	let hoveredSeriesLabel, lockHoveredSeries, hoveredSeriesTimeout;
+	let seriesLabelPositions = new Map();
 
 
 	// ==================== Object methods ====================
@@ -417,6 +418,7 @@ function Plot(container, options) {
 				if (secondaryAxisUsed || copyAxisEffective && primaryAxisUsed)
 					drawInAxisData(true);
 				updateCursor();
+				updateSeriesTooltip();
 				return;
 			}
 
@@ -509,6 +511,7 @@ function Plot(container, options) {
 			drawData();
 
 			updateCursor();
+			updateSeriesTooltip();
 		}
 		else if (addSeriesCallback) {
 			recreateSvg();
@@ -2101,6 +2104,10 @@ function Plot(container, options) {
 			"transform": "translate(" + (padding + valueAxisWidth + labelHPadding) + " " + padding + ")"
 		});
 
+		// Remember the position of each legend entry (in svg.labels-group coordinates) so the
+		// series tooltip can be anchored below the hovered entry, even on the first hover.
+		seriesLabelPositions.clear();
+
 		const havePrimarySeries = seriesList.filter(s => !s.secondary).length > 0;
 		let x = 0, y = 0;
 		for (let i = 0; i < seriesList.length; i++) {
@@ -2134,6 +2141,7 @@ function Plot(container, options) {
 				y += Math.round(fontSize * 1.3);
 				x = 0;
 			}
+			seriesLabelPositions.set(series, { x, y });
 
 			let seriesColor = ((series.bar && series.lineWidth > 0) ? selectColor(series.lineColor) || selectColor(series.color) : selectColor(series.color)) || "black";
 			if (series.dashArray && !series.hidden) {
@@ -2343,6 +2351,145 @@ function Plot(container, options) {
 				});
 				svgLayer.style.opacity = target;
 			}
+		}
+		updateSeriesTooltip(true);
+	}
+
+	// Scans the visible data points of a series once and collects the information shown in the
+	// series tooltip. The min/max timestamps are kept as well so a marker can be drawn at those
+	// points later without scanning the values again.
+	function computeSeriesTooltipData(series) {
+		const valueKey = series.valueKey ?? "value";
+		let count = 0;
+		let min, max;   // each: { value, time }
+		if (series._values) {
+			for (let point of series._values) {
+				const time = getOffsetPointTime(series, point.time);
+				if (!time || time < minTime || time > maxTime)
+					continue;
+				count++;
+				const value = point[valueKey];
+				if (!isNumber(value))
+					continue;
+				if (!min || value < min.value)
+					min = { value, time };
+				if (!max || value > max.value)
+					max = { value, time };
+			}
+		}
+		return {
+			sourceId: series.sourceId,
+			optimalTopic: series._dataSource?._optimalTopic,
+			count,
+			min,
+			max
+		};
+	}
+
+	// Shows or hides the info tooltip for the currently hovered legend entry (hoveredSeriesLabel).
+	// Like updateCursor, this is state-driven and called on every redraw so the tooltip survives
+	// the SVG being recreated. When animate is true (called from the hover handler) it fades in/out;
+	// on redraws (animate falsy) it is rebuilt instantly so it stays put without flickering.
+	function updateSeriesTooltip(animate) {
+		const series = hoveredSeriesLabel;
+		const pos = series && seriesLabelPositions.get(series);
+
+		// Hide when nothing is hovered (or the entry is no longer drawable)
+		if (!series || series.hidden || series.inAxis || hideLabels || !pos) {
+			if (svg.seriesTooltip) {
+				const layer = svg.seriesTooltip;
+				delete svg.seriesTooltip;
+				if (animate) {
+					const fade = layer.animate([
+						{ "opacity": layer.style.opacity || "1" },
+						{ "opacity": "0" }
+					], {
+						duration: 200,
+						easing: "ease-out"
+					});
+					fade.onfinish = () => layer.remove();
+				}
+				else {
+					layer.remove();
+				}
+			}
+			return;
+		}
+
+		const data = computeSeriesTooltipData(series);
+		const valueFormatter = series.secondary ? formatValueForCursor2 : formatValueForCursor;
+		const formatValue = value => valueFormatter ? valueFormatter(value) : GraphicTools.formatNumber(value, -6, 4);
+
+		const lines = [
+			"Quelle: " + (data.sourceId ?? "—"),
+			"Auflösung: " + (data.optimalTopic ?? data.sourceId ?? "—"),
+			"Werte: " + data.count,
+			"Min: " + (data.min ? formatValue(data.min.value) : "—"),
+			"Max: " + (data.max ? formatValue(data.max.value) : "—")
+		];
+
+		// Size the box from its content
+		const boxPad = innerPadding;
+		const lineHeight = Math.round(fontSize * 1.3);
+		let textWidth = 0;
+		for (let line of lines)
+			textWidth = Math.max(textWidth, Math.ceil(GraphicTools.getTextWidth(line, fontSize, fontFamily)));
+		const boxWidth = textWidth + 2 * (boxPad + 2);
+		const boxHeight = lines.length * lineHeight + 2 * boxPad;
+
+		// Anchor below the hovered legend entry, clamped to the plot width
+		const groupX = padding + valueAxisWidth + labelHPadding;
+		const groupY = padding;
+		let left = groupX + pos.x;
+		let top = groupY + pos.y + fontSize + innerPadding;
+		if (left + boxWidth > width - padding)
+			left = width - padding - boxWidth;
+		if (left < padding)
+			left = padding;
+
+		const hadTooltip = !!svg.seriesTooltip;
+		svg.seriesTooltip?.remove();
+		const layer = svg.seriesTooltip = SVG.create("g", svg.svg, null, {
+			"class": "layer-series-tooltip",
+			"transform": "translate(" + left + " " + top + ")",
+			"pointer-events": "none"
+		});
+
+		let seriesColor = ((series.bar && series.lineWidth > 0) ? selectColor(series.lineColor) || selectColor(series.color) : selectColor(series.color)) || "black";
+		SVG.create("rect", layer, null, {
+			"x": 0.5,
+			"y": 0.5,
+			"width": boxWidth,
+			"height": boxHeight,
+			"fill": dataBackground,
+			"stroke": seriesColor,
+			"stroke-width": 1,
+			"style": "filter: drop-shadow(0 2px 3px rgb(0, 0, 0, 0.25));"
+		});
+
+		for (let i = 0; i < lines.length; i++) {
+			const text = SVG.create("text", layer, null, {
+				"x": boxPad + 2,
+				"y": boxPad + i * lineHeight,
+				"dominant-baseline": "hanging",
+				"text-anchor": "start",
+				"fill": labelColor,
+				"font-family": fontFamily,
+				"font-size": fontSize + "px"
+			});
+			text.textContent = lines[i];
+		}
+
+		layer.style.opacity = "1";
+		// Only fade in when appearing fresh from a hover; redraws while already shown rebuild instantly
+		if (animate && !hadTooltip) {
+			layer.animate([
+				{ "opacity": "0" },
+				{ "opacity": "1" }
+			], {
+				duration: 200,
+				easing: "ease-out"
+			});
 		}
 	}
 
