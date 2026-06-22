@@ -22,6 +22,9 @@ let plotDashboardPlugin = {
 
 		let title, plot, plotOptions;
 
+		const applySourceIdResolver = resolver =>
+			plot.setSourceIdResolver(resolver ? (sourceId, series) => resolver(sourceId, series, item) : undefined);
+
 		const createItem = () => {
 			const background = dashboard.setItemBackground(container, item, options);
 			title = dashboard.addTitle(container, item, options);
@@ -41,6 +44,7 @@ let plotDashboardPlugin = {
 			dashboard.initItem(item);
 			plot = new Plot(container, plotOptions);
 			item._plot = plot;
+			applySourceIdResolver(dashboard.getSourceIdResolver());
 		};
 		createItem();
 
@@ -145,6 +149,8 @@ let plotDashboardPlugin = {
 		item._setSystemTimeOffset = offset => {
 			plot.setSystemTimeOffset(offset);
 		};
+
+		item._setSourceIdResolver = applySourceIdResolver;
 
 		dashboard.addDefaultEditModeBehavior(item, container);
 	},

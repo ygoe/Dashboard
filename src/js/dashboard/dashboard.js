@@ -50,6 +50,7 @@ let dashboardPlugins = {};
 // - _preventDrag: This is set to true while the item must not be dragged, e.g. when it uses other interactions on its own.
 // - _initItemProperties: This is set to a function that initialises an item that was added to a parent that defines this function.
 // - _setSystemTimeOffset: This is set to a function that notifies the item of a new system time offset.
+// - _setSourceIdResolver: This is set to a function that notifies the item of the sourceId resolver for translating data source IDs into display texts.
 // Additional keys for all layout types:
 // - items: Array of child elements for a layout. Each child is an object with the keys described in this list.
 // - overrideOptions: An object that contains keys that override the current options for this sublayout and all children.
@@ -85,6 +86,7 @@ function Dashboard(container, rootLayout, options) {
 	const relayoutHandlers = [];
 	let updateDataHandler;
 	let systemTimeOffset = 0;
+	let sourceIdResolver;
 
 
 	// ==================== Object methods ====================
@@ -473,6 +475,15 @@ function Dashboard(container, rootLayout, options) {
 
 	// Gets the difference of the system time to the server-synchronized time, in milliseconds.
 	this.getSystemTimeOffset = () => systemTimeOffset;
+
+	// resolver(sourceId, series, item) returns a data source display text; nullish keeps the sourceId
+	this.setSourceIdResolver = resolver => {
+		sourceIdResolver = resolver;
+		getVisibleContentItems(rootLayout).forEach(itemInfo =>
+			itemInfo.item._setSourceIdResolver && itemInfo.item._setSourceIdResolver(resolver));
+	};
+
+	this.getSourceIdResolver = () => sourceIdResolver;
 
 	// Gets the current server-synchronised time, as Date instance.
 	this.getCurrentTime = () => new Date(Date.now() - systemTimeOffset);

@@ -168,6 +168,7 @@ function Plot(container, options) {
 	let lastDrawnBars = new Map();
 	let hoveredSeriesLabel, lockHoveredSeries, hoveredSeriesTimeout;
 	let seriesLabelPositions = new Map();
+	let sourceIdResolver;
 
 
 	// ==================== Object methods ====================
@@ -219,6 +220,11 @@ function Plot(container, options) {
 		}
 		return time;
 	};
+
+	// resolver(sourceId, series) returns the legend tooltip source text; nullish keeps the sourceId
+	this.setSourceIdResolver = resolver => sourceIdResolver = resolver;
+
+	this.getSourceIdResolver = () => sourceIdResolver;
 
 	// Gets the current width of the data area, in pixels.
 	this.getDataWidth = () => dataWidth;
@@ -2378,8 +2384,7 @@ function Plot(container, options) {
 			}
 		}
 		return {
-			sourceId: series.sourceId,
-			optimalTopic: series._dataSource?._optimalTopic,
+			sourceId: series._dataSource?._optimalTopic ?? series.sourceId,
 			count,
 			min,
 			max
@@ -2420,9 +2425,19 @@ function Plot(container, options) {
 		const valueFormatter = series.secondary ? formatValueForCursor2 : formatValueForCursor;
 		const formatValue = value => valueFormatter ? valueFormatter(value) : GraphicTools.formatNumber(value, -6, 4);
 
+		let sourceText = data.sourceId;
+		if (sourceText && sourceIdResolver)
+			sourceText = sourceIdResolver(data.sourceId, series) ?? data.sourceId;
+
+		// multiline resolver result replaces the labeled line with its own full lines; empty lines dropped
+		let sourceLines;
+		if (sourceText?.includes("\n"))
+			sourceLines = sourceText.split(/\r?\n/).filter(line => line.trim() !== "");
+		else
+			sourceLines = ["Quelle: " + (sourceText ?? "—")];
+
 		const lines = [
-			"Quelle: " + (data.sourceId ?? "—"),
-			"Auflösung: " + (data.optimalTopic ?? data.sourceId ?? "—"),
+			...sourceLines,
 			"Werte: " + data.count,
 			"Min: " + (data.min ? formatValue(data.min.value) : "—"),
 			"Max: " + (data.max ? formatValue(data.max.value) : "—")
