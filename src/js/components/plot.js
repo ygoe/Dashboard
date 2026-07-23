@@ -2436,11 +2436,13 @@ function Plot(container, options) {
 		else
 			sourceLines = ["Quelle: " + (sourceText ?? "—")];
 
+		let valuesLine = data.count + " " + (data.count === 1 ? "Wert" : "Werte");
+		if (data.min && data.max)
+			valuesLine += ", Min: " + formatValue(data.min.value) + ", Max: " + formatValue(data.max.value);
+
 		const lines = [
 			...sourceLines,
-			"Werte: " + data.count,
-			"Min: " + (data.min ? formatValue(data.min.value) : "—"),
-			"Max: " + (data.max ? formatValue(data.max.value) : "—")
+			valuesLine
 		];
 
 		// Size the box from its content

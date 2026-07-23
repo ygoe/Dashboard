@@ -199,7 +199,9 @@ let valueDashboardPlugin = {
 				const valueContentInnerElement = document.createElement("span");
 				valueContentInnerElement.style.whiteSpace = "nowrap";
 				valueContentInnerElement.style.fontSize = size + "rem";
-				valueContentInnerElement.style.lineHeight = "1.2";
+				// Keep line-height unaffected by automatic text size adjustment to avoid layout
+				// changes when the text is scaled down to fit the width
+				valueContentInnerElement.style.lineHeight = (size * 1.2) + "rem";
 				valueContentElement.appendChild(valueContentInnerElement);
 
 				const valueValueElement = document.createElement("span");
