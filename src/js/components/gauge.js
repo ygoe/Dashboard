@@ -235,14 +235,25 @@ function Gauge(container, options, value) {
 		}
 
 		if (background) {
-			SVG.create("path", svg.scale, null, {
-				"d": "M " + centerX + "," + centerY +
-					" L " + pointToData(getArcPoint(startValue, radius)) +
-					" A " + radius + " " + radius + " 0 " + largeArc + " 1 " + pointToData(getArcPoint(endValue, radius)) +
-					" Z",
-				"stroke": "none",
-				"fill": selectBackgroundColor(background)
-			});
+			if (arcDegrees >= 360) {
+				SVG.create("circle", svg.scale, null, {
+					"cx": centerX,
+					"cy": centerY,
+					"r": radius,
+					"stroke": "none",
+					"fill": selectBackgroundColor(background)
+				});
+			}
+			else {
+				SVG.create("path", svg.scale, null, {
+					"d": "M " + centerX + "," + centerY +
+						" L " + pointToData(getArcPoint(startValue, radius)) +
+						" A " + radius + " " + radius + " 0 " + largeArc + " 1 " + pointToData(getArcPoint(endValue, radius)) +
+						" Z",
+					"stroke": "none",
+					"fill": selectBackgroundColor(background)
+				});
+			}
 		}
 
 		if (minValue >= maxValue)
