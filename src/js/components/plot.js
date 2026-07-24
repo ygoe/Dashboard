@@ -50,6 +50,7 @@ let nextPlotNum = 1;
 // - axisTickLength: The length of axis tick lines in pixels. Default: 0.
 // - axisTickSpacing: The space between axis tick lines and label texts in pixels. Default: 6.
 // - dataBackground: The background of the plot data area.
+// - _axisBackground: The background behind the plot, on which the axis labels are drawn. Application-provided, not persisted. Default: dataBackground.
 // - grid0Intensity: The intensity of important grid lines, from 0 (invisible) to 1 (maximum contrast). Default: 0.28.
 // - grid1Intensity: The intensity of normal grid lines. Default: 0.12.
 // - grid2Intensity: The intensity of sub-grid lines. No label texts are displayed for these. Default: 0.04.
@@ -149,7 +150,7 @@ function Plot(container, options) {
 	let barSeriesWithMinMaxValues, stackSeries, overlapBars;
 	let axisLine, axisTickLength, axisTickSpacing;
 	let darkTheme;
-	let dataBackground;
+	let dataBackground, axisBackground;
 	let grid0Color, grid1Color, grid2Color;
 	let axisColor, axisColor2;
 	let labelColor;
@@ -305,6 +306,7 @@ function Plot(container, options) {
 		axisTickLength = checkPositiveNumberOrZero(options.axisTickLength, 0);
 		axisTickSpacing = checkPositiveNumberOrZero(options.axisTickSpacing, 6);
 		dataBackground = selectBackgroundColor(options.dataBackground) || selectBackgroundColor("white;#202020");
+		axisBackground = selectBackgroundColor(options._axisBackground) || dataBackground;
 		grid0Color = GraphicTools.getInverseColor(dataBackground, options.grid0Intensity ?? 0.28);
 		grid1Color = GraphicTools.getInverseColor(dataBackground, options.grid1Intensity ?? 0.12);
 		grid2Color = GraphicTools.getInverseColor(dataBackground, options.grid2Intensity ?? 0.04);
@@ -3401,7 +3403,7 @@ function Plot(container, options) {
 			"width": timeWidth,
 			"height": timeAxisHeight + 2,
 			"stroke": "none",
-			"fill": dataBackground
+			"fill": axisBackground
 		});
 		const timeText = SVG.create("text", svg.cursor, null, {
 			"x": x,

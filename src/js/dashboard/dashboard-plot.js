@@ -34,6 +34,7 @@ let plotDashboardPlugin = {
 			plotOptions.height = container.offsetHeight - title.offsetHeight;
 			if (plotOptions.padding === undefined)
 				plotOptions.padding = background ? 6 : 0;
+			plotOptions._axisBackground = item._effectiveBackground;
 			plotOptions.currentTimeOverride = options.currentTimeOverride;
 			// Disable time animation if there is no moving time, also because it's not suitable for
 			// time jumps of a full plot width and that would interfere with data update at a time
@@ -53,6 +54,7 @@ let plotDashboardPlugin = {
 			const background = dashboard.setItemBackground(container, item, options);
 			if (plotOptions.padding === undefined)
 				plotOptions.padding = background ? 6 : 0;
+			plotOptions._axisBackground = item._effectiveBackground;
 			plotOptions.currentTimeOverride = options.currentTimeOverride;
 			plotOptions.updateTimeAnimation = options.currentTimeOverride ? false : !!item.options?.updateTimeAnimation;
 			plotOptions.dark = options.dark;
