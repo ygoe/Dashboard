@@ -1944,7 +1944,7 @@ function DashboardEditor(dashboard, editPanel) {
 
 			el.F.on("click", async () => {
 				// Remember dark theme now, it may change during colour selection
-				const isDark = dashboard.prefersDark();
+				const isDark = dashboard.isDark();
 				let [lightColor, darkColor] = preview.dataset.color.split(";").map(c => c.trim().toLowerCase());
 				let color = isDark && darkColor !== undefined ? darkColor : lightColor;
 

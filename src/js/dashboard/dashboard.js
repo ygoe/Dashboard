@@ -497,10 +497,6 @@ function Dashboard(container, rootLayout, options) {
 	// Gets the current dark theme option of the dashboard.
 	this.isDark = () => rootOptions.dark;
 
-	// Gets a value indicating whether the dark theme would be preferred by the system settings.
-	// This value must be set accordingly in the dashboard options and is only returned here.
-	this.prefersDark = () => rootOptions.prefersDark;
-
 
 	// ==================== Initialization ====================
 
@@ -609,10 +605,6 @@ function Dashboard(container, rootLayout, options) {
 		rootOptions.dashboardAlign = newOptions.dashboardAlign;
 		rootOptions.scaleFactor = checkPositiveNumber(newOptions.scaleFactor, 1);
 		rootOptions.dark = !!newOptions.dark;
-		if (newOptions.prefersDark !== undefined && newOptions.prefersDark !== null)
-			rootOptions.prefersDark = !!newOptions.prefersDark;
-		else
-			rootOptions.prefersDark = rootOptions.dark;
 
 		// Print preview sometimes creates large elements due to scaling issues. At least prevent
 		// the horizontal scrollbar to appear which causes other page elements to jump around.
