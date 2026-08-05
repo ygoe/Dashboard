@@ -185,9 +185,11 @@ function Dashboard(container, rootLayout, options) {
 	// Gets the root layout item.
 	this.getRootLayout = () => rootLayout;
 
-	// Gets the root layout item.
+	// Sets the root layout item. Items of the previous layout may be reused in the new one, all
+	// others are removed.
 	this.setRootLayout = newRootLayout => {
 		rootLayout._releaseItems?.();
+		removeUnusedItems(rootLayout, newRootLayout);
 		rootLayout = newRootLayout;
 		rootLayout._isRootLayout = true;
 		rootLayout._parent = null;
@@ -662,6 +664,33 @@ function Dashboard(container, rootLayout, options) {
 			}
 		}
 		return items;
+	}
+
+	// Removes all items of a layout that are not used in another layout anymore.
+	//
+	// oldLayout: The layout item whose items are to be removed.
+	// newLayout: The layout item that replaces it. Items that also appear here are kept alive.
+	//
+	// A caller may reuse items of the current layout in the new one, so an item may only be removed
+	// after making sure that it is gone for good.
+	function removeUnusedItems(oldLayout, newLayout) {
+		const keptItems = new Set();
+		const collectItems = item => {
+			keptItems.add(item);
+			item.items?.forEach(collectItems);
+		};
+		collectItems(newLayout);
+
+		// The _remove function of a layout item removes its child items as well, so it must not be
+		// called anywhere above a kept item. Those layouts stay, only their unused parts are removed.
+		const containsKeptItem = item => keptItems.has(item) || !!item.items?.some(containsKeptItem);
+		const removeItem = item => {
+			if (containsKeptItem(item))
+				item.items?.forEach(removeItem);
+			else
+				item._remove?.();
+		};
+		removeItem(oldLayout);
 	}
 
 	// Adds a new dashboard item to a container element.

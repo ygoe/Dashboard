@@ -117,7 +117,6 @@ function Plot(container, options) {
 	let plotNum = nextPlotNum++;
 	let svg = {};
 	let width, height;
-	let closestScrollable;
 	let hideCursor, pointerXPending, pointerX, pointerValue, pointerValue2;
 	let padding = 0, innerPadding = 6;
 	let fontFamily, fontSize;
@@ -167,6 +166,7 @@ function Plot(container, options) {
 	const labelHPadding = 2;
 	let lastDrawnBars = new Map();
 	let hoveredSeriesLabel, lockHoveredSeries, hoveredSeriesTimeout;
+	let pointerSeriesLabel;
 	let seriesLabelPositions = new Map();
 	let sourceIdResolver;
 
@@ -183,8 +183,9 @@ function Plot(container, options) {
 
 	// Completely removes the plot from the container.
 	this.remove = () => {
-		closestScrollable.removeEventListener("scroll", onPageScroll);
+		GraphicTools.removePointerHandler(onPointerChanged);
 		clearTimeout(updateTimeout);
+		clearTimeout(hoveredSeriesTimeout);
 		updateTimeAnimation && updateTimeAnimation.cancel();
 		while (container.firstChild) {
 			container.removeChild(container.lastChild);
@@ -240,8 +241,7 @@ function Plot(container, options) {
 	// Initially set current time and draw everything, repeats regularly
 	updateTime();
 
-	closestScrollable = GraphicTools.closestScrollable(container);
-	closestScrollable.addEventListener("scroll", onPageScroll);
+	GraphicTools.addPointerHandler(onPointerChanged);
 
 
 	// ==================== Private functions ====================
@@ -339,12 +339,80 @@ function Plot(container, options) {
 		return GraphicTools.getElementBackgroundColor(container) || dataBackground;
 	}
 
-	function onPageScroll() {
-		// Page scrolling does not trigger pointerout events (in Firefox) even if the pointer is no
-		// longer over the element. This leaves the cursor visible until the element is hovered
-		// again. To avoid this, the cursor is always hidden when the page is scrolled.
-		pointerX = pointerXPending = pointerValue = pointerValue2 = undefined;
+	function onPointerChanged() {
+		updatePointerState();
 		updateCursor();
+	}
+
+	// Returns the last known pointer position relative to the top left corner of the data area, in
+	// plot coordinates, or undefined if the pointer is not over the plot.
+	function getPointerPlotPoint() {
+		const point = GraphicTools.getElementPointerPosition(svg.svg);
+		if (!point)
+			return;
+		return [
+			point[0] - (padding + valueAxisWidth),
+			point[1] - (padding + headerHeight)
+		];
+	}
+
+	// Returns the legend entry at the specified data area position, if any.
+	function getSeriesLabelAtPoint(point) {
+		if (hideLabels)
+			return;
+		// Convert into the coordinates of the labels group (see drawLabels)
+		const x = point[0] - labelHPadding;
+		const y = point[1] + headerHeight;
+		for (const [series, pos] of seriesLabelPositions) {
+			if (x >= pos.hoverX && x < pos.hoverX + pos.hoverWidth &&
+				y >= pos.hoverY && y < pos.hoverY + pos.hoverHeight)
+				return series;
+		}
+	}
+
+	// Sets the legend entry that the pointer is currently over and starts or ends its highlighting.
+	function setPointerSeriesLabel(series) {
+		if (series === pointerSeriesLabel)
+			return;
+		if (pointerSeriesLabel) {
+			lockHoveredSeries = false;
+			highlightSeries(null);
+		}
+		pointerSeriesLabel = series;
+		if (series && !lockHoveredSeries)
+			highlightSeries(series);
+	}
+
+	// Updates the cursor position and the hovered legend entry from the last known pointer position.
+	// Called on every draw because the drawn elements the pointer is over are replaced there, and
+	// whenever the pointer or the plot itself has moved.
+	function updatePointerState() {
+		const point = getPointerPlotPoint();
+
+		if (!hideCursor) {
+			if (point && point[0] >= 0 && point[0] < dataWidth && point[1] >= 0) {
+				const [x, y] = point;
+				// For touch input, only show the cursor after some horizontal movement. Vertical
+				// movement for page scrolling should not activate the cursor, it would be
+				// deactivated shortly afterwards anyway as the page scrolling starts.
+				if (GraphicTools.getPointerType() === "touch" && !pointerX) {
+					if (!pointerXPending)
+						pointerXPending = x;
+					else if (Math.abs(x - pointerXPending) >= 3)
+						pointerX = x;
+				}
+				else {
+					pointerX = x;
+				}
+				pointerValue = getValue(y);
+				pointerValue2 = secondaryAxisUsed ? getValue(y, true) : undefined;
+			}
+			else {
+				pointerX = pointerXPending = pointerValue = pointerValue2 = undefined;
+			}
+		}
+
+		setPointerSeriesLabel(point && getSeriesLabelAtPoint(point));
 	}
 
 	// seriesUpdatedTimes: A Map that contains pairs of series and times to redraw. If unset, the
@@ -430,6 +498,7 @@ function Plot(container, options) {
 					drawInAxisData(false);
 				if (secondaryAxisUsed || copyAxisEffective && primaryAxisUsed)
 					drawInAxisData(true);
+				updatePointerState();
 				updateCursor();
 				updateSeriesTooltip();
 				return;
@@ -450,40 +519,8 @@ function Plot(container, options) {
 				"fill": dataBackground
 			});
 
-			let dataLeft = padding + valueAxisWidth;
-			let dataTop = padding + headerHeight;
-			if (!hideCursor) {
+			if (!hideCursor)
 				svg.svg.style.touchAction = "pan-y";
-				svg.svg.addEventListener("pointermove", event => {
-					let x = event.offsetX - dataLeft;
-					let y = event.offsetY - dataTop;
-					if (x >= 0 && x < dataWidth && y >= 0) {
-						// For touch input, only show the cursor after some horizontal movement.
-						// Vertical movement for page scrolling should not activate the cursor,
-						// it would be deactivated shortly afterwards anyway as the page scrolling
-						// starts.
-						if (event.pointerType === "touch" && !pointerX) {
-							if (!pointerXPending)
-								pointerXPending = x;
-							else if (Math.abs(x - pointerXPending) >= 3)
-								pointerX = x;
-						}
-						else {
-							pointerX = x;
-						}
-						pointerValue = getValue(y);
-						pointerValue2 = secondaryAxisUsed ? getValue(y, true) : undefined;
-					}
-					else {
-						pointerX = pointerXPending = pointerValue = pointerValue2 = undefined;
-					}
-					updateCursor();
-				});
-				svg.svg.addEventListener("pointerout", () => {
-					pointerX = pointerXPending = pointerValue = pointerValue2 = undefined;
-					updateCursor();
-				});
-			}
 
 			// Add data clipping (will be translated into data rectangle)
 			dataClipId = "plot-" + plotNum + "-data-clip";
@@ -523,6 +560,7 @@ function Plot(container, options) {
 			drawLabels();
 			drawData();
 
+			updatePointerState();
 			updateCursor();
 			updateSeriesTooltip();
 		}
@@ -557,6 +595,10 @@ function Plot(container, options) {
 				"style": "pointer-events: none;"
 			});
 			addButtonText.textContent = "+";
+
+			// Neither a cursor nor a legend is drawn in this state
+			seriesLabelPositions.clear();
+			updatePointerState();
 		}
 	}
 
@@ -2118,7 +2160,8 @@ function Plot(container, options) {
 		});
 
 		// Remember the position of each legend entry (in svg.labels-group coordinates) so the
-		// series tooltip can be anchored below the hovered entry, even on the first hover.
+		// series tooltip can be anchored below the hovered entry, even on the first hover, and so
+		// that the hovered entry can be found from the pointer position (see getSeriesLabelAtPoint).
 		seriesLabelPositions.clear();
 
 		const havePrimarySeries = seriesList.filter(s => !s.secondary).length > 0;
@@ -2154,7 +2197,15 @@ function Plot(container, options) {
 				y += Math.round(fontSize * 1.3);
 				x = 0;
 			}
-			seriesLabelPositions.set(series, { x, y });
+			// The hover area spans the colour marker and the label text, matching the labelGroup
+			// elements created below
+			seriesLabelPositions.set(series, {
+				x, y,
+				hoverX: x - 3,
+				hoverY: y - 4,
+				hoverWidth: 3 + 14 + textWidth,
+				hoverHeight: fontSize + 6
+			});
 
 			let seriesColor = ((series.bar && series.lineWidth > 0) ? selectColor(series.lineColor) || selectColor(series.color) : selectColor(series.color)) || "black";
 			if (series.dashArray && !series.hidden) {
@@ -2246,14 +2297,9 @@ function Plot(container, options) {
 					updateTime();
 				}
 			});
-			labelGroup.addEventListener("pointerenter", e => {
-				if (!lockHoveredSeries)
-					highlightSeries(series);
-			});
-			labelGroup.addEventListener("pointerleave", e => {
-				lockHoveredSeries = false;
-				highlightSeries(null);
-			});
+			// Hovering is not handled here: this element is replaced on every redraw, so a
+			// pointerenter could be answered by a pointerleave that never arrives. The hovered entry
+			// is determined from the pointer position instead (see updatePointerState).
 
 			// TODO: Show the currently used data source, but for frequently-updating sources, the SVG is redrawn too often and a title can't be seen most of the time
 			// - use same concept as cursor: remember pointer position across redraws, then do hit test and include the tooltip panel on each redraw

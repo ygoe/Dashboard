@@ -992,3 +992,103 @@ function isScrollable(element) {
 	let isOverflowVisible = overflowY === "visible";
 	return hasScrollableContent && !isOverflowHidden && !isOverflowVisible;
 }
+
+// The last known position of the followed pointer in client coordinates, or undefined while no
+// pointer is over the document.
+let pointerPosition;
+let pointerType;
+let pointerId;
+const pointerHandlers = new Set();
+
+// Adds a function that is called whenever the pointer has moved or the page below it has scrolled.
+//
+// A drawing that shows a hover state must derive it from the pointer position instead of enter and
+// leave events on its own elements, if it is redrawn while the pointer may rest on it. Those
+// elements are replaced by the redraw, so an enter event can be delivered to an element that is
+// gone before the pointer leaves it again. The leave event then goes nowhere and the hover state
+// would never end. For the same reason the state must be re-evaluated after every redraw, not only
+// when this handler is called.
+GraphicTools.addPointerHandler = handler => {
+	pointerHandlers.add(handler);
+};
+
+// Removes a function that is called whenever the pointer has moved. This must be called when the
+// drawing is removed, the handler keeps it alive otherwise.
+GraphicTools.removePointerHandler = handler => {
+	pointerHandlers.delete(handler);
+};
+
+// Gets the last known pointer position as [x, y] in client coordinates, or undefined while no
+// pointer is over the document.
+GraphicTools.getPointerPosition = () => pointerPosition;
+
+// Gets the type of the pointer at the last known position ("mouse", "pen" or "touch"), or undefined
+// while no pointer is over the document.
+GraphicTools.getPointerType = () => pointerType;
+
+// Returns the last known pointer position as [x, y] relative to the top left corner of the element,
+// in the element's own unscaled coordinates. Returns undefined if the pointer is not over the
+// element or another element covers it there.
+GraphicTools.getElementPointerPosition = element => {
+	if (!pointerPosition || !element)
+		return;
+	const [clientX, clientY] = pointerPosition;
+	const rect = element.getBoundingClientRect();
+	if (clientX < rect.left || clientX >= rect.right || clientY < rect.top || clientY >= rect.bottom)
+		return;   // Also covers an element that is not in the document or not displayed
+	// The element can be scaled by a transform, the computed width is the unscaled one
+	const scale = rect.width / parseFloat(getComputedStyle(element).width);
+	if (!(scale > 0))
+		return;
+	// Another element may cover this one, e.g. a modal dialog or a dropdown menu
+	const topElement = document.elementFromPoint(clientX, clientY);
+	if (!topElement || !element.contains(topElement))
+		return;
+	return [(clientX - rect.left) / scale, (clientY - rect.top) / scale];
+};
+
+function setPointerPosition(event) {
+	if (event) {
+		pointerPosition = [event.clientX, event.clientY];
+		pointerType = event.pointerType;
+		pointerId = event.pointerId;
+	}
+	else {
+		pointerPosition = pointerType = pointerId = undefined;
+	}
+	pointerHandlers.forEach(handler => handler());
+}
+
+// Forgets the position if the event ends the followed pointer. A pointer of another type may still
+// be active, it reports its own position again with its next event.
+function endPointer(event) {
+	if (event.pointerId === pointerId)
+		setPointerPosition();
+}
+
+// Only one pointer is followed at a time. Further touch contacts belong to a gesture and are not
+// hovering anything; following them as well would make the position jump between the fingers.
+function setPrimaryPointerPosition(event) {
+	if (event.isPrimary)
+		setPointerPosition(event);
+}
+
+document.addEventListener("pointermove", setPrimaryPointerPosition, { capture: true, passive: true });
+document.addEventListener("pointerdown", setPrimaryPointerPosition, { capture: true, passive: true });
+document.addEventListener("pointerup", event => {
+	// A touch or pen contact leaves no pointer behind when it ends
+	if (event.pointerType !== "mouse")
+		endPointer(event);
+}, { capture: true, passive: true });
+document.addEventListener("pointercancel", endPointer, { capture: true, passive: true });
+document.addEventListener("pointerout", event => {
+	// relatedTarget is only unset when the pointer has left the window entirely
+	if (!event.relatedTarget)
+		endPointer(event);
+}, { capture: true, passive: true });
+
+// Scrolling moves an element below a resting pointer without any pointer event. The scrolling
+// element is not known here, so all scroll events are captured.
+window.addEventListener("scroll", () => {
+	pointerHandlers.forEach(handler => handler());
+}, { capture: true, passive: true });
