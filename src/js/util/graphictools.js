@@ -566,7 +566,8 @@ GraphicTools.setGridStops = data => {
 			while (step < 1) { step *= 10; exp--; }
 
 			// Round the step to an "even" number
-			if (step <= 2) step = 2;
+			if (step <= 1) step = 1;
+			else if (step <= 2) step = 2;
 			else if (step <= 5) step = 5;
 			else step = 10;
 
