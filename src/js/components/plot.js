@@ -942,6 +942,14 @@ function Plot(container, options) {
 				prevPoint = point;
 				prevPointTime = pointTime;
 			}
+
+			// The last point of a step line is extended to the current time, so it is visible in the
+			// visible time range even if it lies before it. Also consider it for scaling.
+			if (!series.bar && !series.inAxis && series.lineType === "step" &&
+				prevPointTime !== undefined && prevPointTime < minTime &&
+				isNumber(prevPoint[series.valueKey ?? "value"])) {
+				usePoint(prevPoint);
+			}
 		}
 
 		let fixedMin = false, fixedMax = false, fixedMin2 = false, fixedMax2 = false;
