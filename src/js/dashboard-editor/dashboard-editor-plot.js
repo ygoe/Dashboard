@@ -1099,6 +1099,17 @@ let plotDashboardPlugin = {
 					getter: Dashboard.defaultPropertyGetter("label"),
 					setter: Dashboard.defaultPropertySetter("label")
 				},
+				{
+					key: "mirror",
+					group: "content",
+					sortPrio: 10,
+					name: "Spiegeln",
+					description: "Spiegelt die Werte an der X-Achse, sodass positive Werte nach unten dargestellt werden (Cursor und Legende zeigen weiterhin die ursprünglichen Werte, gespiegelte Datenreihen werden getrennt gestapelt)",
+					type: "boolean",
+					defaultValue: false,
+					getter: Dashboard.defaultPropertyGetter("mirror"),
+					setter: Dashboard.defaultPropertySetter("mirror")
+				},
 
 				// Content (advanced)
 				{

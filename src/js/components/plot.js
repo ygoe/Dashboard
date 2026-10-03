@@ -89,6 +89,7 @@ let nextPlotNum = 1;
 //   - timeOffset: The number of total plot time spans to offset the data from this series by. Default: 0.
 //   - ignoreForScaling: Don't consider the series for auto scaling. Its data might be out of scale and not visible.
 //   - doNotStack: Indicates that the series should not be stacked, even if stackSeries is enabled. Default: false.
+//   - mirror: Indicates that the values are drawn mirrored over the X axis (negated). Labels and cursor still show the data values. Mirrored series are stacked separately from other series. Default: false.
 //   - valueKey: The name of the property in the data object that contains the value. Default: "value".
 //   - minValueKey: The name of the property in the data object that contains the min value. Default: "min".
 //   - maxValueKey: The name of the property in the data object that contains the max value. Default: "max".
@@ -852,27 +853,14 @@ function Plot(container, options) {
 			if (series.hidden || !series._values || series.inAxis || series.ignoreForScaling)
 				continue;
 
-			const stackBelowSeries = stackSeries ?
-				seriesList.filter(s => !series.doNotStack && (series.bar ?
-					s._barIndex > series._barIndex :
-					s._lineIndex > series._lineIndex)) :
-				[];
+			const stackBelowSeries = getStackBelowSeries(series);
 
 			const usePoint = point => {
-				let pointValue = point[series.valueKey ?? "value"];
-				const pointMinValue = point[series.minValueKey ?? "min"];
-				const pointMaxValue = point[series.maxValueKey ?? "max"];
+				let pointValue = mirrorValue(series, point[series.valueKey ?? "value"]);
+				const [pointMinValue, pointMaxValue] = mirrorMinMax(series, point[series.minValueKey ?? "min"], point[series.maxValueKey ?? "max"]);
 
-				if (stackSeries && !series.doNotStack) {
-					stackBelowSeries.forEach(s => {
-						const otherPoint = s._values?.find(p => getOffsetPointTime(s, p.time)?.getTime() === getOffsetPointTime(series, point.time)?.getTime());
-						if (otherPoint) {
-							let otherValue = otherPoint[s.valueKey ?? "value"];
-							if (isNumber(otherValue))
-								pointValue += otherValue;
-						}
-					});
-				}
+				if (stackBelowSeries.length > 0)
+					pointValue += getStackBaseSum(stackBelowSeries, getOffsetPointTime(series, point.time));
 
 				if (series.secondary) {
 					if (isNumber(pointValue) && (minValue2 === undefined || pointValue < minValue2))
@@ -917,7 +905,7 @@ function Plot(container, options) {
 					usePoint(point);
 				}
 				if (series.bar) {
-					const pointBaseValue = point[series.baseValueKey ?? "base"];
+					const pointBaseValue = mirrorValue(series, point[series.baseValueKey ?? "base"]);
 					if (isNumber(pointBaseValue)) {
 						if (series.secondary) {
 							if (minValue2 === undefined || pointBaseValue < minValue2)
@@ -1836,8 +1824,9 @@ function Plot(container, options) {
 
 			let point = series._values[series._values.length - 1];
 			let pointValue = point[series.valueKey ?? "value"];
-			if (isNumber(pointValue) && pointValue >= (secondaryData ? minValue2 : minValue) && pointValue <= (secondaryData ? maxValue2 : maxValue)) {
-				const y = dpRound(getY(pointValue, secondaryData));
+			const layoutPointValue = mirrorValue(series, pointValue);
+			if (isNumber(pointValue) && layoutPointValue >= (secondaryData ? minValue2 : minValue) && layoutPointValue <= (secondaryData ? maxValue2 : maxValue)) {
+				const y = dpRound(getY(layoutPointValue, secondaryData));
 
 				const formatValue = (secondaryData ? formatValueForAxis2 : formatValueForAxis) ??
 					(value => GraphicTools.formatNumber(value, secondaryData ? valueDecimals2 : valueDecimals));
@@ -2690,7 +2679,7 @@ function Plot(container, options) {
 		if (!series._values)
 			return;   // Nothing to do, but the layer was created in order
 
-		const stackBelowSeries = stackSeries ? seriesList.filter(s => !s.doNotStack && s._barIndex > series._barIndex) : [];
+		const stackBelowSeries = getStackBelowSeries(series);
 
 		const paintedTimes = new Set();
 		for (let i = 0; i < series._values.length; i++) {
@@ -2706,15 +2695,7 @@ function Plot(container, options) {
 			let [pointValue, pointBaseValue, pointMinValue, pointMaxValue, pointBaseValueSet] = getPointValues(series, point);
 
 			if (stackSeries && !series.doNotStack) {
-				let baseSum = 0;
-				stackBelowSeries.forEach(s => {
-					const otherPoint = s._values?.find(p => getOffsetPointTime(s, p.time)?.getTime() === getOffsetPointTime(series, point.time)?.getTime());
-					if (otherPoint) {
-						let otherValue = otherPoint[s.valueKey ?? "value"];
-						if (isNumber(otherValue))
-							baseSum += otherValue;
-					}
-				});
+				const baseSum = getStackBaseSum(stackBelowSeries, getOffsetPointTime(series, point.time));
 				pointValue += baseSum;
 				pointBaseValue = baseSum;
 				pointBaseValueSet = true;
@@ -2759,10 +2740,13 @@ function Plot(container, options) {
 			const baseValueKey = series.baseValueKey ?? "base";
 
 			const pointBaseValueSet = isNumber(point[baseValueKey]);
-			const pointValue = isNumber(point[valueKey]) ? point[valueKey] : null;
-			const pointBaseValue = pointBaseValueSet ? point[baseValueKey] : series.secondary ? baseValue2 : baseValue;
-			const pointMinValue = isNumber(point[minValueKey]) ? point[minValueKey] : pointValue;
-			const pointMaxValue = isNumber(point[maxValueKey]) ? point[maxValueKey] : pointValue;
+			const pointValue = isNumber(point[valueKey]) ? mirrorValue(series, point[valueKey]) : null;
+			const pointBaseValue = pointBaseValueSet ? mirrorValue(series, point[baseValueKey]) : series.secondary ? baseValue2 : baseValue;
+			let [pointMinValue, pointMaxValue] = mirrorMinMax(series, point[minValueKey], point[maxValueKey]);
+			if (!isNumber(pointMinValue))
+				pointMinValue = pointValue;
+			if (!isNumber(pointMaxValue))
+				pointMaxValue = pointValue;
 
 			return [pointValue, pointBaseValue, pointMinValue, pointMaxValue, pointBaseValueSet];
 		}
@@ -2898,7 +2882,7 @@ function Plot(container, options) {
 				break;
 		}
 
-		const stackBelowSeries = stackSeries ? seriesList.filter(s => !s.doNotStack && s._lineIndex > series._lineIndex) : [];
+		const stackBelowSeries = getStackBelowSeries(series);
 
 		for (let point of series._values) {
 			let pointTime = getOffsetPointTime(series, point.time);
@@ -2916,9 +2900,12 @@ function Plot(container, options) {
 			const valueKey = series.valueKey ?? "value";
 			const minValueKey = series.minValueKey ?? "min";
 			const maxValueKey = series.maxValueKey ?? "max";
-			let pointValue = isNumber(point[valueKey]) ? point[valueKey] : null;
-			let pointMinValue = isNumber(point[minValueKey]) ? point[minValueKey] : pointValue;
-			let pointMaxValue = isNumber(point[maxValueKey]) ? point[maxValueKey] : pointValue;
+			let pointValue = isNumber(point[valueKey]) ? mirrorValue(series, point[valueKey]) : null;
+			let [pointMinValue, pointMaxValue] = mirrorMinMax(series, point[minValueKey], point[maxValueKey]);
+			if (!isNumber(pointMinValue))
+				pointMinValue = pointValue;
+			if (!isNumber(pointMaxValue))
+				pointMaxValue = pointValue;
 
 			// TimeData aggregation can generate min/max values that do not cover the main value.
 			// Since this cannot be seen, we deliberately extend the min/max values to cover the
@@ -2937,18 +2924,8 @@ function Plot(container, options) {
 				maxPoints = [];
 			}
 			if (isSet(pointValue)) {
-				if (stackSeries && !series.doNotStack) {
-					let baseSum = 0;
-					stackBelowSeries.forEach(s => {
-						const otherPoint = s._values?.find(p => getOffsetPointTime(s, p.time)?.getTime() === getOffsetPointTime(series, point.time)?.getTime());
-						if (otherPoint) {
-							let otherValue = otherPoint[s.valueKey ?? "value"];
-							if (isNumber(otherValue))
-								baseSum += otherValue;
-						}
-					});
-					pointValue += baseSum;
-				}
+				if (stackBelowSeries.length > 0)
+					pointValue += getStackBaseSum(stackBelowSeries, pointTime);
 
 				points.push([getX(pointTime), getY(pointValue, series.secondary)]);
 				if (isSet(point[minValueKey]) || isSet(point[maxValueKey]))
@@ -3056,7 +3033,7 @@ function Plot(container, options) {
 		}
 		if (effectiveStacked) {
 			// Stacked lines are fully filled, no transparency, no outline needed
-			const haveStackAboveSeries = seriesList.some(s => s._lineIndex >= 0 && s._lineIndex < series._lineIndex);
+			const haveStackAboveSeries = seriesList.some(s => s._lineIndex >= 0 && s._lineIndex < series._lineIndex && !!s.mirror === !!series.mirror);
 			if (haveStackAboveSeries) {
 				// Draw a thin white line between the series, similar to the gap between pie chart segments
 				SVG.create("path", svgParent, null, {
@@ -3375,25 +3352,14 @@ function Plot(container, options) {
 			const baseValueKey = series.baseValueKey ?? "base";
 			const pointBaseValueSet = isNumber(nearestPoint[baseValueKey]);
 			const pointValue = isNumber(nearestPoint[valueKey]) ? nearestPoint[valueKey] : null;
-			const pointBaseValue = pointBaseValueSet ? nearestPoint[baseValueKey] : series.secondary ? baseValue2 : baseValue;
+			const pointBaseValue = pointBaseValueSet ? mirrorValue(series, nearestPoint[baseValueKey]) : series.secondary ? baseValue2 : baseValue;
 			if (!isSet(pointValue))
 				continue;
 
-			let layoutPointValue = pointValue;
-			if (stackSeries && !series.doNotStack) {
-				const stackBelowSeries = seriesList.filter(s => !s.doNotStack && (series.bar ?
-					s._barIndex > series._barIndex :
-					s._lineIndex > series._lineIndex));
-
-				stackBelowSeries.forEach(s => {
-					const otherPoint = s._values?.find(p => getOffsetPointTime(s, p.time)?.getTime() === nearestPointTime.getTime());
-					if (otherPoint) {
-						let otherValue = otherPoint[s.valueKey ?? "value"];
-						if (isNumber(otherValue))
-							layoutPointValue += otherValue;
-					}
-				});
-			}
+			let layoutPointValue = mirrorValue(series, pointValue);
+			const stackBelowSeries = getStackBelowSeries(series);
+			if (stackBelowSeries.length > 0)
+				layoutPointValue += getStackBaseSum(stackBelowSeries, nearestPointTime);
 
 			const pointX = Math.max(0, dpRound(getX(nearestPointTime)));
 			const y = getY(layoutPointValue, series.secondary);
@@ -3404,7 +3370,7 @@ function Plot(container, options) {
 			const textWidth = Math.ceil(GraphicTools.getTextWidth(valueText, fontSize, fontFamily))
 			const height = Math.ceil(fontSize * 1.2 / 2) * 2;
 
-			const isNegativeValue = pointValue < pointBaseValue;
+			const isNegativeValue = mirrorValue(series, pointValue) < pointBaseValue;
 			let color = selectColor(series.color) || "black";
 			if (series.negativeColor && isNegativeValue)
 				color = selectColor(series.negativeColor);
@@ -3592,6 +3558,38 @@ function Plot(container, options) {
 			time = timeSpanInterval.getOffsetUnaligned(time, series.timeOffset);
 		}
 		return time;
+	}
+
+	// Drawn value of a data value, negated for mirrored series
+	function mirrorValue(series, value) {
+		return series.mirror && isNumber(value) ? -value : value;
+	}
+
+	// Drawn [min, max] of a data point, swapped for mirrored series
+	function mirrorMinMax(series, min, max) {
+		return series.mirror ? [mirrorValue(series, max), mirrorValue(series, min)] : [min, max];
+	}
+
+	// Mirrored series form their own stack
+	function getStackBelowSeries(series) {
+		if (!stackSeries || series.doNotStack)
+			return [];
+		return seriesList.filter(s => !s.doNotStack && !!s.mirror === !!series.mirror && (series.bar ?
+			s._barIndex > series._barIndex :
+			s._lineIndex > series._lineIndex));
+	}
+
+	function getStackBaseSum(stackBelowSeries, pointTime) {
+		let sum = 0;
+		stackBelowSeries.forEach(s => {
+			const otherPoint = s._values?.find(p => getOffsetPointTime(s, p.time)?.getTime() === pointTime?.getTime());
+			if (otherPoint) {
+				const otherValue = mirrorValue(s, otherPoint[s.valueKey ?? "value"]);
+				if (isNumber(otherValue))
+					sum += otherValue;
+			}
+		});
+		return sum;
 	}
 
 	function round(v) {
