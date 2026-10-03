@@ -1351,7 +1351,7 @@ function Plot(container, options) {
 		let tickInterval, subTickInterval, mainTickInterval;
 		let filterDays = false;
 		let longestMonth = false;
-		if (seriesList.L.all(s => s.interval === 7 * 86400)) {
+		if (seriesList.every(s => s.interval === 7 * 86400)) {
 			// All series have a week interval
 			if (timePerTick <= 7 * 86400) {
 				// Up to a week
