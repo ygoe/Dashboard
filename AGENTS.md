@@ -158,7 +158,6 @@ The dashboard core is data-agnostic. A **data manager** bridges items to a live 
 - Wrap comments at 100 chars, with tab indentation of 4 columns, if the comment is multiple lines long. Single-line comments up to 120 chars are acceptable inside a body. Exceeding that makes side-by-side comparisons harder to read.
 - Preserve existing comments verbatim unless your own change makes them incorrect.
 - Don't compare with a previous version of the code, only mention what is there now.
-- When mentioning a code symbol (e.g. a class name like "Plot" in PascalCase) that happens to be an adjective or other existing word, preserve the symbol's casing for differentiation.
 - Magic values:
 	- A literal a reader cannot name gets its name, not a sentence: `0x58   // RgbColor`. If the value appears in several places, consider giving it (and related values) a named constant instead of a comment.
 	- A literal needs a reason only when a reader cannot tell from nearby code whether it is right: a margin or timing threshold, a value that must match something outside this file, or an exception carved out of a range.
@@ -178,12 +177,11 @@ The dashboard core is data-agnostic. A **data manager** bridges items to a live 
 - A comment explaining an absence has nothing to attach to, so it has to be phrased as a statement about what is there.
 - Put three spaces between code and a trailing `//` comment on the same line.
 
-### Function header comments
+### Function and class header comments
 
 - Open with one short line, phrased so that someone scanning search results can tell whether it is relevant to them:
 	- third person without a subject for anything that acts (`Writes the value to the file.`) or defines (`Defines the supported protocols.`)
 	- a plain noun phrase for anything that only holds a value (`The unique ID of the dashboard.`)
-- Use one of the two forms throughout a type; do not mix `Gets or sets the ...` and `The ...` for properties in the same class. In an existing type, keep the form it already uses.
 - Add more only where a reader needs it in order not to break the code, and cannot get it from the code itself or its immediate surroundings (examples below). Having nothing to add is the normal case.
 	- an ordering constraint
 	- an invariant
