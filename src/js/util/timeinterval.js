@@ -1,4 +1,4 @@
-﻿// Publish functions
+// Publish functions
 window.TimeInterval = TimeInterval;
 
 TimeInterval.SECOND = 1;

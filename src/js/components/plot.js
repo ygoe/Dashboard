@@ -1,4 +1,4 @@
-﻿// Publish functions
+// Publish functions
 window.Plot = Plot;
 
 let nextPlotNum = 1;

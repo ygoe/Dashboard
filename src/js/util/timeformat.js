@@ -1,4 +1,4 @@
-﻿// Publish functions
+// Publish functions
 window.TimeFormat = TimeFormat;
 
 let longWeekDays;

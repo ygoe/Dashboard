@@ -1,4 +1,4 @@
-﻿/*! dashboard-witheditor.js v1.0.0-dev | @license MIT | ygoe.de */
+/*! dashboard-witheditor.js v1.0.0-dev | @license MIT | ygoe.de */
 /* iife-params(window, document, F) */
 /* iife-args(window, document, Frontfire) */
 /* build-dir(build) */
