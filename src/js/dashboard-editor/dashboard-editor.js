@@ -45,7 +45,7 @@ function DashboardEditor(dashboard, editPanel) {
 	//const propResetSvg = '<svg><path d="M5,4l-4,-4l-1,1l4,4l-4,4l1,1l4,-4l4,4l1,-1l-4,-4l4,-4l-1,-1l-4,4Z"/></svg>';
 	const propResetSvg = '<svg><path d="M2.22,5.595C2.866,4.136 4.495,3.323 6.085,3.749C7.843,4.22 8.886,6.027 8.415,7.785L8.233,8.466L9.595,8.831L9.777,8.15C10.45,5.64 8.96,3.06 6.45,2.387C4.503,1.865 2.513,2.645 1.405,4.193L1.405,2.01L-0.005,2.01L-0.005,7.005L4.99,7.005L4.99,5.595L2.22,5.595Z"/></svg>';
 
-	const groupSvg = {
+	let groupSvg = {
 		appearance: '<svg viewBox="0 0 16 16"><path d="M5.31,10.28C4.33,9.99 3.46,10.23 2.9,10.77C2.43,11.17 2.19,11.63 1.96,12.08C1.81,12.39 1.69,12.7 1.21,12.87C0.41,13.03 0.15,13.51 0.07,13.84C-0.01,14.21 0.08,14.76 0.65,15.2C1.12,15.57 2.12,15.97 3.24,16C4.37,16.03 5.59,15.68 6.47,14.67C6.47,14.67 6.47,14.67 6.47,14.67C7.54,13.45 7.41,12.29 6.93,11.49C7.23,11.48 7.64,11.42 8.35,10.92C9.07,10.41 10.32,9.26 12.65,6.69C12.65,6.69 12.65,6.69 12.65,6.69C14.3,4.88 15.23,3.72 15.61,3.04C15.61,3.04 15.61,3.03 15.61,3.03C15.94,2.44 15.99,1.98 15.94,1.62C15.88,1.19 15.67,0.83 15.31,0.51C15.31,0.51 15.31,0.51 15.31,0.51C15.07,0.29 14.69,0 14.09,0C13.78,0 13.41,0.03 12.78,0.47C12.21,0.87 11.24,1.76 9.43,3.76C6.71,6.74 5.71,8.28 5.41,9.1C5.23,9.62 5.24,9.99 5.31,10.28Z" fill="#fff" fill-opacity="0.5"/><path d="M5.53,11.45C4.74,11.03 4.01,11.08 3.58,11.51C2.65,12.28 2.92,13.38 1.46,13.84C-0.26,14.11 3.81,16.2 5.72,14.01C6.74,12.84 6.1,11.74 5.53,11.45ZM14.73,2.55C14.37,3.2 13.48,4.3 11.91,6.02C8.16,10.15 7.34,10.49 6.87,10.49C6.72,10.49 6.58,10.44 6.47,10.34C6.03,9.94 5.91,9.12 10.17,4.43C13.05,1.26 13.65,1 14.09,1C14.37,1 14.53,1.15 14.64,1.25C14.97,1.55 15.1,1.88 14.73,2.55Z"/></svg>',
 		behavior: '<svg viewBox="0 0 16 16"><path d="M3,15.869l11.803,-7.869l-11.803,-7.869l0,15.738Z" fill="#fff" fill-opacity="0.5"/><path d="M13,8l-9,6l-0,-12l9,6Z"/></svg>',
 		content: '<svg viewBox="0 0 16 16"><rect x="0" y="0" width="16" height="16" fill="#fff" fill-opacity="0.5"/><path d="M15,15l0,-14l-14,0l0,14l14,0Zm-1,-13l0,12c-0,0 -12,0 -12,0c0,-0 0,-12 0,-12l12,0Zm-10,10l8,0l0,-2l-8,0l0,2Zm-0,-3l4,0l-0,-2l-4,0l-0,2Zm0,-3l6,0l0,-2l-6,0l0,2Z"/></svg>',
@@ -163,19 +163,19 @@ function DashboardEditor(dashboard, editPanel) {
 		itemsDiv = F.c("div");
 		itemsDiv.classList.add("items");
 
-		const buttonsPanel = F.c("div");
+		let buttonsPanel = F.c("div");
 		buttonsPanel.classList.add("items-buttons");
 		itemsDiv.append(buttonsPanel);
 
-		const addButton = F.c("button");
+		let addButton = F.c("button");
 		addButton.innerHTML = '<svg><path d="M4,0 L6,0 6,4 10,4 10,6 6,6 6,10 4,10 4,6 0,6 0,4 4,4Z"/></svg>Neu';
 		buttonsPanel.append(addButton);
 
-		const duplicateButton = F.c("button");
+		let duplicateButton = F.c("button");
 		duplicateButton.innerHTML = '<svg><path d="M8,2L8,0L0,0L0,8L2,8L2,10L10,10L10,2L8,2ZM4,4L8,4C8,4 8,8 8,8C8,8 4,8 4,8L4,4ZM2,7L1,7C1,7 1,1 1,1C1,1 7,1 7,1C7,1 7,2 7,2C7,2 2,2 2,2L2,7Z"/></svg>Duplizieren';
 		buttonsPanel.append(duplicateButton);
 
-		const deleteButton = F.c("button");
+		let deleteButton = F.c("button");
 		deleteButton.innerHTML = '<svg><path d="M5,3.654L1.346,0L0,1.346L3.654,5L0,8.654L1.346,10L5,6.346L8.654,10L10,8.654L6.346,5L10,1.346L8.654,0L5,3.654Z"/></svg>Löschen';
 		buttonsPanel.append(deleteButton);
 
@@ -185,9 +185,9 @@ function DashboardEditor(dashboard, editPanel) {
 				return;
 			}
 
-			const dropdown = F.c("div");
+			let dropdown = F.c("div");
 			dropdown.classList.add("dropdown");
-			const menu = F.c("div");
+			let menu = F.c("div");
 			menu.classList.add("new-item-menu");
 			dropdown.append(menu);
 
@@ -196,13 +196,13 @@ function DashboardEditor(dashboard, editPanel) {
 			label.textContent = "Layouts:";
 			menu.append(label);
 
-			const types = ["horizontal", "vertical", "map", null, "text", "value", "plot", "heatmap", "gauge", "piechart", "image", "symbol"];
+			let types = ["horizontal", "vertical", "map", null, "text", "value", "plot", "heatmap", "gauge", "piechart", "image", "symbol"];
 			types.forEach(type => {
 				if (type) {
-					const button = F.c("div");
+					let button = F.c("div");
 					button.classList.add("type-button");
 					button.textContent = getItemTypeName(type);
-					const svg = F(dashboard.getTypeIcon(type)).first;
+					let svg = F(dashboard.getTypeIcon(type)).first;
 					svg.F.style = {
 						width: "16px",
 						height: "16px",
@@ -213,7 +213,7 @@ function DashboardEditor(dashboard, editPanel) {
 					menu.append(button);
 
 					button.F.on("click", () => {
-						const plugin = dashboard.getPlugin(type);
+						let plugin = dashboard.getPlugin(type);
 						let newItem;
 						if (plugin && plugin.createItem) {
 							newItem = plugin.createItem();
@@ -229,7 +229,7 @@ function DashboardEditor(dashboard, editPanel) {
 					});
 				}
 				else {
-					const separator = F.c("div");
+					let separator = F.c("div");
 					separator.classList.add("separator");
 					menu.append(separator);
 
@@ -278,7 +278,7 @@ function DashboardEditor(dashboard, editPanel) {
 				itemsToDelete.forEach(i => {
 					dashboard.forgetItem(i);
 					i._remove?.();
-					const index = i._parent.items.indexOf(i);
+					let index = i._parent.items.indexOf(i);
 					i._parent.items.splice(index, 1);
 					tree.removeItem(i);
 					fixLayoutPlaceholders(i._parent);
@@ -288,15 +288,15 @@ function DashboardEditor(dashboard, editPanel) {
 			}
 		});
 
-		const itemsTreeDiv = F.c("div");
+		let itemsTreeDiv = F.c("div");
 		itemsTreeDiv.classList.add("items-tree", "no-border", "thin-scrollbar");
 		itemsDiv.append(itemsTreeDiv);
-		const treeOptions = {
+		let treeOptions = {
 			items: [dashboard.getRootLayout()],
 			singleRoot: true,
 			iconGetter: item => {
-				const type = item._isRootLayout ? "dashboard" : item.type;
-				const svg = F(dashboard.getTypeIcon(type)).first;
+				let type = item._isRootLayout ? "dashboard" : item.type;
+				let svg = F(dashboard.getTypeIcon(type)).first;
 				svg.F.style = {
 					width: "16px",
 					height: "16px",
@@ -418,12 +418,12 @@ function DashboardEditor(dashboard, editPanel) {
 					newIndex++;
 			}
 			for (let i = 0; i < draggedItems.length; i++) {
-				const draggedItem = draggedItems[i];
-				const draggedParent = draggedItem._parent;
+				let draggedItem = draggedItems[i];
+				let draggedParent = draggedItem._parent;
 				// Remove the tree item
 				tree.removeItem(draggedItem);
 				// Remove the item from the parent
-				const oldIndex = draggedParent.items.indexOf(draggedItem);
+				let oldIndex = draggedParent.items.indexOf(draggedItem);
 				draggedParent.items.splice(oldIndex, 1);
 				if (draggedParent === newParent && oldIndex < newIndex)
 					newIndex--;
@@ -496,9 +496,9 @@ function DashboardEditor(dashboard, editPanel) {
 			dragCursor: "ns-resize"
 		});
 		propertiesDivider.F.on("draggablemove", event => {
-			const ratio = (event.newPoint.top - editPanel.F.top) / (editPanel.offsetHeight - event.elemRect.height);
-			const itemsSize = (editPanel.offsetHeight - event.elemRect.height) * ratio;
-			const propertiesSize = (editPanel.offsetHeight - event.elemRect.height) * (1 - ratio);
+			let ratio = (event.newPoint.top - editPanel.F.top) / (editPanel.offsetHeight - event.elemRect.height);
+			let itemsSize = (editPanel.offsetHeight - event.elemRect.height) * ratio;
+			let propertiesSize = (editPanel.offsetHeight - event.elemRect.height) * (1 - ratio);
 			if (itemsSize < 150 || propertiesSize < 250) {
 				event.preventDefault();
 			}
@@ -536,11 +536,11 @@ function DashboardEditor(dashboard, editPanel) {
 		if (positionAfterItem?._parent) {
 			// Insert position specified
 			parent = positionAfterItem._parent;
-			const index = parent.items.indexOf(positionAfterItem);
+			let index = parent.items.indexOf(positionAfterItem);
 			parent.items.splice(index + 1, 0, item);
 		}
 		else if (selectedItems && selectedItems.length > 0) {
-			const plugin = getItemPlugin(item);
+			let plugin = getItemPlugin(item);
 			if (selectedItems.length > 1 &&
 				plugin?.isLayoutType &&
 				selectedItems.every(i => i._parent) &&
@@ -548,13 +548,13 @@ function DashboardEditor(dashboard, editPanel) {
 				// Multiple non-root items selected and new item is a layout: insert before the
 				// first selected item and move all selected items into the new layout
 				parent = selectedItems[0]._parent;
-				const index = parent.items.indexOf(selectedItems[0]);
+				let index = parent.items.indexOf(selectedItems[0]);
 				parent.items.splice(index, 0, item);
 				newChildren = selectedItems.concat();
 			}
 			else if (selectedItems[0]._parent) {
 				// Non-root item selected
-				const firstSelectedPlugin = getItemPlugin(selectedItems[0]);
+				let firstSelectedPlugin = getItemPlugin(selectedItems[0]);
 				if (firstSelectedPlugin?.isLayoutType) {
 					// Layout selected: append to its children
 					parent = selectedItems[0];
@@ -563,7 +563,7 @@ function DashboardEditor(dashboard, editPanel) {
 				else {
 					// Content item selected: insert after it
 					parent = selectedItems[0]._parent;
-					const index = parent.items.indexOf(selectedItems[0]);
+					let index = parent.items.indexOf(selectedItems[0]);
 					parent.items.splice(index + 1, 0, item);
 				}
 			}
@@ -618,17 +618,17 @@ function DashboardEditor(dashboard, editPanel) {
 
 	// Copies layout properties to an item that was moved to a different layout type.
 	function copyLayoutProperties(item, parentLayout) {
-		const plugin = getItemPlugin(parentLayout);
+		let plugin = getItemPlugin(parentLayout);
 		if (!plugin || !plugin.getChildProperties)
 			return;
-		const properties = plugin.getChildProperties();
+		let properties = plugin.getChildProperties();
 		properties
 			.filter(prop => item[prop.key] === undefined)   // Must be unset in the item
 			.filter(prop => prop.key.includes(":"))   // Must contain a key prefix
 			.forEach(prop => {
 				// Find other set property in the item
-				const localName = prop.key.split(":")[1];
-				const existingKey = Object.keys(item).filter(k => k.split(":")[1] === localName)[0];
+				let localName = prop.key.split(":")[1];
+				let existingKey = Object.keys(item).filter(k => k.split(":")[1] === localName)[0];
 				// Copy the value over to the new property
 				if (existingKey && item[existingKey] !== undefined)
 					item[prop.key] = item[existingKey];
@@ -654,7 +654,7 @@ function DashboardEditor(dashboard, editPanel) {
 			}
 			// Add missing placeholder or recurse into children
 			if (layoutItem.items.length === 0) {
-				const placeholder = { type: "placeholder" };
+				let placeholder = { type: "placeholder" };
 				layoutItem.items.push(placeholder);
 				//console.debug("DashboardEditor fixLayoutPlaceholders tree.insertItem placeholder:", placeholder);
 				tree.insertItem(placeholder, layoutItem);
@@ -670,7 +670,7 @@ function DashboardEditor(dashboard, editPanel) {
 	// Adds a simple message to the properties div.
 	function addPropertiesMessage(message) {
 		propertiesDiv.style.justifyContent = "center";
-		const msgDiv = F.c("div");
+		let msgDiv = F.c("div");
 		msgDiv.classList.add("simple-message");
 		msgDiv.style.textAlign = "center";
 		msgDiv.textContent = message;
@@ -697,7 +697,7 @@ function DashboardEditor(dashboard, editPanel) {
 
 		// Limit to properties that exist for all selected objects
 		for (let i = 1; i < selectedItems.length; i++) {
-			const moreProperties = getPropertiesForItem(selectedItems[i]);
+			let moreProperties = getPropertiesForItem(selectedItems[i]);
 			properties = properties.filter(p => moreProperties.some(p2 => p2.key === p.key));
 		}
 		if (properties.length === 0) {
@@ -706,10 +706,10 @@ function DashboardEditor(dashboard, editPanel) {
 		}
 
 		// Object path of current selection
-		const propTitle = F.c("div");
+		let propTitle = F.c("div");
 		propTitle.classList.add("properties-title");
 		propertiesDiv.append(propTitle);
-		const propTitleInner = F.c("div");
+		let propTitleInner = F.c("div");
 		propTitle.append(propTitleInner);
 
 		let itemEntry = F.c("span");
@@ -721,10 +721,10 @@ function DashboardEditor(dashboard, editPanel) {
 
 		editObjects = selectedItems;
 		parentObjects = [];
-		const separatorSvg = '<svg><polyline points="1,1 4.5,4.5 1,8" fill="none"/></svg>';
+		let separatorSvg = '<svg><polyline points="1,1 4.5,4.5 1,8" fill="none"/></svg>';
 		// Go through all levels of sub-objects (keys)
 		for (let keyIndex = 0; keyIndex < propKeys.length; keyIndex++) {
-			const localKeyIndex = keyIndex;
+			let localKeyIndex = keyIndex;
 			itemEntry.classList.add("link");
 			itemEntry.F.on("click", () => {
 				propKeys.length = localKeyIndex;
@@ -737,19 +737,19 @@ function DashboardEditor(dashboard, editPanel) {
 			separator.innerHTML = separatorSvg;
 			propTitleInner.append(separator);
 
-			const keyProp = properties.find(p => p.key === propKeys[keyIndex]);
-			const listEntry = F.c("span");
+			let keyProp = properties.find(p => p.key === propKeys[keyIndex]);
+			let listEntry = F.c("span");
 			listEntry.textContent = keyProp.name;
 			propTitleInner.append(listEntry);
 
 			let list = keyProp.getter(editObjects[0]);
 			if (propIndices.length <= keyIndex) {
 				// Show a list of sub-objects, not properties
-				const buttonsPanel = F.c("div");
+				let buttonsPanel = F.c("div");
 				buttonsPanel.classList.add("sub-objects-list-buttons");
 				propertiesDiv.append(buttonsPanel);
 
-				const addButton = F.c("button");
+				let addButton = F.c("button");
 				addButton.innerHTML = '<svg><path d="M4,0 L6,0 6,4 10,4 10,6 6,6 6,10 4,10 4,6 0,6 0,4 4,4Z"/></svg>Neu';
 				buttonsPanel.append(addButton);
 
@@ -765,7 +765,7 @@ function DashboardEditor(dashboard, editPanel) {
 					updateProperties(true);
 				});
 
-				const listPanel = F.c("div");
+				let listPanel = F.c("div");
 				listPanel.classList.add("sub-objects-list", "sortable", "thin-scrollbar");
 				propertiesDiv.append(listPanel);
 
@@ -780,15 +780,15 @@ function DashboardEditor(dashboard, editPanel) {
 					};
 
 					for (let index = 0; index < list.length; index++) {
-						const listEntry = list[index];
+						let listEntry = list[index];
 
 						// Add sub-object entry row
-						const objElement = F.c("div");
+						let objElement = F.c("div");
 						objElement.classList.add("sub-object");
 						listPanel.append(objElement);
 
 						// Add sub-object label
-						const objLabel = F.c("div");
+						let objLabel = F.c("div");
 						let summaryText, labelText, labelText2;
 						let setLabelTexts = () => {
 							labelText = (index + 1) + (summaryText !== undefined ? ":\xA0 " + summaryText : "");   // additional space (NBSP)
@@ -832,7 +832,7 @@ function DashboardEditor(dashboard, editPanel) {
 						});
 
 						// Add delete button
-						const deleteButton = F.c("button");
+						let deleteButton = F.c("button");
 						deleteButton.classList.add("delete-object");
 						deleteButton.title = "Löschen";
 						deleteButton.innerHTML = '<svg><path d="M5,3.654L1.346,0L0,1.346L3.654,5L0,8.654L1.346,10L5,6.346L8.654,10L10,8.654L6.346,5L10,1.346L8.654,0L5,3.654Z"/></svg>';
@@ -848,7 +848,7 @@ function DashboardEditor(dashboard, editPanel) {
 							});
 
 							if (result) {
-								const index = list.indexOf(listEntry);
+								let index = list.indexOf(listEntry);
 								list.splice(index, 1);
 								objElement.remove();
 								applyValue(keyProp, list);
@@ -865,7 +865,7 @@ function DashboardEditor(dashboard, editPanel) {
 					});
 					listPanel.F.on("sortableend", event => {
 						// Update list from reordered elements
-						const movedEntry = list.splice(event.initialIndex, 1)[0];
+						let movedEntry = list.splice(event.initialIndex, 1)[0];
 						list.splice(event.newIndex, 0, movedEntry);
 						updateProperties();
 
@@ -912,7 +912,7 @@ function DashboardEditor(dashboard, editPanel) {
 
 				// Only show quick switch buttons for the last level
 				if (keyIndex === propKeys.length - 1) {
-					const prevButton = F.c("button");
+					let prevButton = F.c("button");
 					prevButton.style.marginLeft = "4px";
 					prevButton.innerHTML = '<svg><path d="M9,2 L1,5 L9,9Z"/></svg>';   // Triangle to left
 					prevButton.title = "Vorheriger Eintrag";
@@ -926,7 +926,7 @@ function DashboardEditor(dashboard, editPanel) {
 					else {
 						prevButton.disabled = true;
 					}
-					const nextButton = F.c("button");
+					let nextButton = F.c("button");
 					nextButton.innerHTML = '<svg><path d="M1,2 L9,5 L1,9Z"/></svg>';   // Triangle to right
 					nextButton.title = "Nächster Eintrag";
 					propTitleInner.append(nextButton);
@@ -944,8 +944,8 @@ function DashboardEditor(dashboard, editPanel) {
 				// Show properties and values for sub-object at index instead of the item itself
 				parentObjects.splice(0, 0, editObjects[0]);
 				editObjects = [list[propIndices[keyIndex]]];
-				const type = selectedItems[0].type;
-				const keyPath = propKeys.slice(0, keyIndex + 1).join(".");
+				let type = selectedItems[0].type;
+				let keyPath = propKeys.slice(0, keyIndex + 1).join(".");
 				properties = getPropertiesForItem(editObjects[0], type, keyPath);
 			}
 		}
@@ -961,7 +961,7 @@ function DashboardEditor(dashboard, editPanel) {
 		let currentGroupPanel;
 		let isAdvanced;
 		let advancedSetCount, advancedPropSetToggles;
-		const groupTexts = { layout: "Layout", appearance: "Darstellung", content: "Inhalt", behavior: "Verhalten", data: "Daten" };
+		let groupTexts = { layout: "Layout", appearance: "Darstellung", content: "Inhalt", behavior: "Verhalten", data: "Daten" };
 		inactiveProperties.length = 0;
 		dynamicDefaultProperties.length = 0;
 		propertyUpdaters.length = 0;
@@ -982,7 +982,7 @@ function DashboardEditor(dashboard, editPanel) {
 
 			// Add group header for new groups
 			if (prop.group !== lastGroup) {
-				const groupHeader = F.c("div");
+				let groupHeader = F.c("div");
 				groupHeader.classList.add("properties-group-header");
 				groupHeader.textContent = groupTexts[prop.group] || prop.group;
 				if (prop.group === myActiveGroup)
@@ -993,7 +993,7 @@ function DashboardEditor(dashboard, editPanel) {
 				isAdvanced = false;
 				advancedPropSetToggles = undefined;
 
-				const groupIcon = F(groupSvg[prop.group]).first;
+				let groupIcon = F(groupSvg[prop.group]).first;
 				groupIcon.F.style = {
 					width: "16px",
 					height: "16px",
@@ -1008,7 +1008,7 @@ function DashboardEditor(dashboard, editPanel) {
 					currentGroupPanel.classList.add("expanded");
 				propertiesDiv.append(currentGroupPanel);
 
-				const thisGroupPanel = currentGroupPanel;
+				let thisGroupPanel = currentGroupPanel;
 				groupHeader.F.on("click", () => {
 					propertiesDiv.querySelectorAll("div.properties-group-header").forEach(n => n.classList.remove("active"));
 					propertiesDiv.querySelectorAll("div.properties-group").forEach(n => n.classList.remove("expanded"));
@@ -1022,12 +1022,12 @@ function DashboardEditor(dashboard, editPanel) {
 
 			// Start an initially collapsed section of advanced properties
 			if (prop.advanced && !isAdvanced) {
-				const advancedRow = F.c("div");
+				let advancedRow = F.c("div");
 				advancedRow.classList.add("advanced-toggle");
-				const advancedButton = F.c("a");
+				let advancedButton = F.c("a");
 
-				const expander = F.c("span");
-				const expanderIcon = F.c("span");
+				let expander = F.c("span");
+				let expanderIcon = F.c("span");
 				expander.classList.add("expander");
 				expanderIcon.classList.add("expander-icon");
 				expander.appendChild(expanderIcon);
@@ -1041,11 +1041,11 @@ function DashboardEditor(dashboard, editPanel) {
 				advancedRow.append(advancedButton);
 				currentGroupPanel.append(advancedRow);
 
-				const localCurrentGroupPanel = currentGroupPanel;
+				let localCurrentGroupPanel = currentGroupPanel;
 				advancedButton.F.on("click", () => {
 					// The "expanded" CSS class controls all other elements (count, following
 					// properties, expander icon) via style rules
-					const expanded = advancedRow.classList.toggle("expanded");
+					let expanded = advancedRow.classList.toggle("expanded");
 					// Scroll advanced properties into view when expanded
 					// (offsetTop needs the scrolling panel to have position: relative)
 					if (expanded)
@@ -1057,7 +1057,7 @@ function DashboardEditor(dashboard, editPanel) {
 			}
 
 			// Add property entry row
-			const propElement = F.c("div");
+			let propElement = F.c("div");
 			propElement.classList.add("property");
 			if (prop.advanced) {
 				propElement.classList.add("advanced");
@@ -1071,7 +1071,7 @@ function DashboardEditor(dashboard, editPanel) {
 				propElement.classList.remove("property");
 				propElement.classList.add("button-property");
 
-				const propButton = F.c("button");
+				let propButton = F.c("button");
 				propButton.textContent = prop.name;
 				propButton.title = prop.name + (prop.description ? "\n" + prop.description : "");
 				propElement.append(propButton);
@@ -1082,10 +1082,10 @@ function DashboardEditor(dashboard, editPanel) {
 					// The action may change other property values which need to be updated in the
 					// view. The only way to do this is to recreate all properties. The current
 					// group should still be active after this. We just restore its scroll position.
-					const scroll = currentGroupPanel.scrollTop;
+					let scroll = currentGroupPanel.scrollTop;
 					updateProperties();
 					// The properties groups have been recreated, find the new current group
-					const thisGroup = propertiesDiv.querySelector(".properties-group.expanded");
+					let thisGroup = propertiesDiv.querySelector(".properties-group.expanded");
 					thisGroup.scrollTop = scroll;
 				});
 
@@ -1096,7 +1096,7 @@ function DashboardEditor(dashboard, editPanel) {
 			}
 			else {
 				// Create property label
-				const propLabel = F.c("div");
+				let propLabel = F.c("div");
 				propLabel.classList.add("label");
 				propLabel.textContent = prop.name;
 				if (prop.type === "source" && !prop.name)
@@ -1133,12 +1133,12 @@ function DashboardEditor(dashboard, editPanel) {
 				}
 
 				// Create default/set toggle button
-				const propSetButton = F.c("button");
+				let propSetButton = F.c("button");
 				propSetButton.classList.add("set-toggle");
 				propSetButton.innerHTML = propResetSvg;
 				propSetButton.disabled = true;   // will be enabled by calling addHandlers once
 
-				const updateTitle = () => {
+				let updateTitle = () => {
 					propSetButton.title =
 						propSetButton.disabled ? "Einstellung erforderlich" :
 						propSetButton.classList.contains("active") ? "Einstellung auf Vorgabe zurücksetzen" :
@@ -1146,9 +1146,9 @@ function DashboardEditor(dashboard, editPanel) {
 				};
 
 				// Pack up button for easy use in property editors
-				const localAdvancedSetCount = advancedSetCount;
-				const localAdvancedPropSetToggles = advancedPropSetToggles;
-				const propSetToggle = {
+				let localAdvancedSetCount = advancedSetCount;
+				let localAdvancedPropSetToggles = advancedPropSetToggles;
+				let propSetToggle = {
 					button: propSetButton,
 					state: newState => {
 						if (newState === undefined)
@@ -1160,7 +1160,7 @@ function DashboardEditor(dashboard, editPanel) {
 						updateTitle();
 						// Update advanced section toggle counter
 						if (localAdvancedPropSetToggles) {
-							const setCount = localAdvancedPropSetToggles.filter(p => p.state()).length;
+							let setCount = localAdvancedPropSetToggles.filter(p => p.state()).length;
 							if (setCount > 0)
 								localAdvancedSetCount.innerHTML = " (" + setCount /*+ " " + propResetSvg*/ + ")";
 							else
@@ -1173,7 +1173,7 @@ function DashboardEditor(dashboard, editPanel) {
 						propSetButton.disabled = prop.required;
 						updateTitle();
 						propSetButton.F.on("click", async () => {
-							const state = !propSetToggle.state();
+							let state = !propSetToggle.state();
 							if (!state && prop.required)
 								return;   // Cannot unset required value
 							if (state) {
@@ -1234,7 +1234,7 @@ function DashboardEditor(dashboard, editPanel) {
 					advancedPropSetToggles.push(propSetToggle);
 
 				// Create property editor
-				const propEdit = F.c("div");
+				let propEdit = F.c("div");
 				propEdit.classList.add("value");
 				propEdit.append(createPropertyEditView(prop, propSetToggle));
 
@@ -1255,7 +1255,7 @@ function DashboardEditor(dashboard, editPanel) {
 
 	// Returns the display name for a dashboard item type.
 	function getItemTypeName(type) {
-		const plugin = dashboard.getPlugin(type);
+		let plugin = dashboard.getPlugin(type);
 		if (plugin && plugin.name)
 			return plugin.name;
 		switch (type) {
@@ -1271,7 +1271,7 @@ function DashboardEditor(dashboard, editPanel) {
 			type = item.type;
 		if (!type && item && item._isRootLayout)
 			type = "vertical";
-		const plugin = dashboard.getPlugin(type);
+		let plugin = dashboard.getPlugin(type);
 		let properties;
 		if (plugin && plugin.getProperties)
 			properties = plugin.getProperties(key);
@@ -1290,9 +1290,9 @@ function DashboardEditor(dashboard, editPanel) {
 			// Add inherited properties from layout parent(s)
 			let parentItem = item._parent;
 			let isRecursive = false;
-			const recursiveKeys = new Set();
+			let recursiveKeys = new Set();
 			while (parentItem) {
-				const parentPlugin = getItemPlugin(parentItem);
+				let parentPlugin = getItemPlugin(parentItem);
 				if (parentPlugin && parentPlugin.getChildProperties) {
 					let childProps = parentPlugin.getChildProperties();
 					if (isRecursive)
@@ -1425,14 +1425,14 @@ function DashboardEditor(dashboard, editPanel) {
 				// When changing these "page:" property keys, also update dashboard.js:cleanJSON()
 
 				// Remove title property for root layout
-				const titleIndex = properties.findIndex(p => p.key === "title");
+				let titleIndex = properties.findIndex(p => p.key === "title");
 				if (titleIndex !== -1)
 					properties.splice(titleIndex, 1);
 			}
 		}
 
 		// Sort all properties by display order
-		const groupOrder = ["layout", "appearance", "content", "behavior", "data"];
+		let groupOrder = ["layout", "appearance", "content", "behavior", "data"];
 		groupOrder.reverse();   // Unknown groups come at the end
 		properties.sort((a, b) => {
 			// Sort by known group order. Reversed array, index -1 comes last
@@ -1468,10 +1468,10 @@ function DashboardEditor(dashboard, editPanel) {
 		propSetToggle.state(isAnyValueSet(prop));
 
 		if (prop.type === "string" || prop.type === "formatted-string") {
-			const el = F.c("div");
+			let el = F.c("div");
 			el.style.display = "flex";
 			el.style.alignItems = "center";
-			const input = F.c("input");
+			let input = F.c("input");
 			input.classList.add("no-border", "transparent");
 			input.setAttribute("type", "text");
 			input.style.flexGrow = "1";
@@ -1674,9 +1674,9 @@ function DashboardEditor(dashboard, editPanel) {
 				}
 			});
 
-			const updateInput = () => {
+			let updateInput = () => {
 				propSetToggle.state(isAnyValueSet(prop));
-				const val = getSameValueOrDefault(prop, "", "~");
+				let val = getSameValueOrDefault(prop, "", "~");
 				input.value = val;
 				if (val.includes("\n")) {
 					input.readonly = true;
@@ -1694,7 +1694,7 @@ function DashboardEditor(dashboard, editPanel) {
 			return el;
 		}
 		else if (prop.type === "number" || prop.type === "timespan-seconds") {
-			const correctValue = value => {
+			let correctValue = value => {
 				if (prop.integer)
 					value = Math.round(value);
 				else
@@ -1709,10 +1709,10 @@ function DashboardEditor(dashboard, editPanel) {
 			};
 
 			let unitButton, unitFactor = 1;
-			const el = F.c("div");
+			let el = F.c("div");
 			el.style.display = "flex";
 			el.style.alignItems = "center";
-			const input = F.c("input");
+			let input = F.c("input");
 			input.classList.add("no-border", "transparent");
 			input.setAttribute("type", "text");
 			input.style.flexGrow = "1";
@@ -1768,25 +1768,25 @@ function DashboardEditor(dashboard, editPanel) {
 				});
 			}
 			else if (prop.unit) {
-				const unitSpan = F.c("span");
+				let unitSpan = F.c("span");
 				unitSpan.style.marginRight = "4px";
 				unitSpan.textContent = prop.unit;
 				el.append(unitSpan);
 			}
 
-			const decButton = F.c("button");
+			let decButton = F.c("button");
 			//decButton.innerHTML = '<svg><path d="M1,2 L5,9 L9,2Z"/></svg>';   // Triangle upwards
 			decButton.innerHTML = '<svg><path d="M1,4 L9,4 9,6 1,6Z"/></svg>';   // Minus
 			decButton.tabIndex = "-1";
 			el.append(decButton);
-			const incButton = F.c("button");
+			let incButton = F.c("button");
 			//incButton.innerHTML = '<svg><path d="M1,8 L5,1 L9,8Z"/></svg>';   // Triangle downwards
 			incButton.innerHTML = '<svg><path d="M4,1 L6,1 6,4 9,4 9,6 6,6 6,9 4,9 4,6 1,6 1,4 4,4Z"/></svg>';   // Plus
 			incButton.tabIndex = "-1";
 			el.append(incButton);
 
 			let buttonInterval, buttonCount;
-			const step = offset => {
+			let step = offset => {
 				buttonCount++;
 				let value = GraphicTools.parseNumber(input.value);
 				if (isNaN(value))
@@ -1799,7 +1799,7 @@ function DashboardEditor(dashboard, editPanel) {
 					else if (offset < 0)
 						value /= prop.factor;
 					if (!isNaN(prop.factorDecimals)) {
-						const roundFactor = Math.pow(10, prop.factorDecimals);
+						let roundFactor = Math.pow(10, prop.factorDecimals);
 						value = Math.round(value * roundFactor) / roundFactor;
 
 						// Since we round each step, the factors might not add up well.
@@ -1850,7 +1850,7 @@ function DashboardEditor(dashboard, editPanel) {
 				clearInterval(buttonInterval);
 			});
 
-			const updateButtons = () => {
+			let updateButtons = () => {
 				if (propSetToggle.state()) {
 					let value = GraphicTools.parseNumber(input.value);
 					if (prop.min !== undefined)
@@ -1868,7 +1868,7 @@ function DashboardEditor(dashboard, editPanel) {
 					incButton.disabled = false;
 				}
 			};
-			const updateInput = () => {
+			let updateInput = () => {
 				propSetToggle.state(isAnyValueSet(prop));
 				let value = getSameValueOrDefault(prop, "", "~");
 				if (prop.type === "timespan-seconds") {
@@ -1913,7 +1913,7 @@ function DashboardEditor(dashboard, editPanel) {
 			return el;
 		}
 		else if (prop.type === "color") {
-			const el = F.c("div");
+			let el = F.c("div");
 			el.F.style = {
 				display: "flex",
 				alignItems: "center",
@@ -1921,7 +1921,7 @@ function DashboardEditor(dashboard, editPanel) {
 			};
 			el.title = "Zum Ändern anklicken";
 
-			const preview = F.c("span");
+			let preview = F.c("span");
 			preview.F.style = {
 				flexShrink: "0",
 				display: "inline-block",
@@ -1932,7 +1932,7 @@ function DashboardEditor(dashboard, editPanel) {
 			};
 			el.append(preview);
 
-			const label = F.c("span");
+			let label = F.c("span");
 			label.F.style = {
 				flexGrow: "1",
 				overflow: "hidden",
@@ -1940,11 +1940,11 @@ function DashboardEditor(dashboard, editPanel) {
 			};
 			el.append(label);
 
-			const colorUse = prop.key.toLowerCase().includes("background") ? "background" : "foreground";
+			let colorUse = prop.key.toLowerCase().includes("background") ? "background" : "foreground";
 
 			el.F.on("click", async () => {
 				// Remember dark theme now, it may change during colour selection
-				const isDark = dashboard.isDark();
+				let isDark = dashboard.isDark();
 				let [lightColor, darkColor] = preview.dataset.color.split(";").map(c => c.trim().toLowerCase());
 				let color = isDark && darkColor !== undefined ? darkColor : lightColor;
 
@@ -1981,9 +1981,9 @@ function DashboardEditor(dashboard, editPanel) {
 				}
 			});
 
-			const updateEditor = () => {
+			let updateEditor = () => {
 				propSetToggle.state(isAnyValueSet(prop));
-				const value = getSameValueOrDefault(prop, "", null);
+				let value = getSameValueOrDefault(prop, "", null);
 				if (value === null) {
 					preview.dataset.color = "";
 					preview.style.backgroundColor = "";
@@ -2017,11 +2017,11 @@ function DashboardEditor(dashboard, editPanel) {
 			return el;
 		}
 		else if (prop.type === "boolean") {
-			const el = F.c("div");
-			const toggleContainer = F.c("div");
+			let el = F.c("div");
+			let toggleContainer = F.c("div");
 			el.append(toggleContainer);
 			toggleContainer.F.toggleSwitch();
-			const toggle = toggleContainer.F.toggleSwitch;
+			let toggle = toggleContainer.F.toggleSwitch;
 			let updatingToggle = false;
 			toggleContainer.F.on("change", () => {
 				if (!updatingToggle) {
@@ -2030,7 +2030,7 @@ function DashboardEditor(dashboard, editPanel) {
 				}
 			});
 
-			const updateToggle = () => {
+			let updateToggle = () => {
 				propSetToggle.state(isAnyValueSet(prop));
 				toggle.state = getSameValueOrDefault(prop, false, null);
 			};
@@ -2041,17 +2041,17 @@ function DashboardEditor(dashboard, editPanel) {
 			return el;
 		}
 		else if (prop.type === "enum") {
-			const el = F.c("div");
+			let el = F.c("div");
 			el.classList.add("enum-buttons");
-			const updateButtons = () => {
+			let updateButtons = () => {
 				propSetToggle.state(isAnyValueSet(prop));
 				for (let button of el.children) {
-					const value = getSameValueOrDefault(prop, null, null);
+					let value = getSameValueOrDefault(prop, null, null);
 					button.classList.toggle("active", button.dataset.value === value);
 				}
 			};
 			prop.options.forEach(opt => {
-				const button = F.c("button");
+				let button = F.c("button");
 				if (opt.imageSVG) {
 					let svg = F(opt.imageSVG).first;
 					svg.classList.add("option-icon");
@@ -2079,7 +2079,7 @@ function DashboardEditor(dashboard, editPanel) {
 			return el;
 		}
 		else if (prop.type === "source") {
-			const el = F.c("div");
+			let el = F.c("div");
 			let baseTitle;
 			if (sourceHandler) {
 				el.F.style = {
@@ -2101,7 +2101,7 @@ function DashboardEditor(dashboard, editPanel) {
 				baseTitle = "Änderung nicht unterstützt";
 			}
 
-			const updateEditor = async () => {
+			let updateEditor = async () => {
 				propSetToggle.state(isAnyValueSet(prop));
 				let value = getSameValueOrDefault(prop, null, "~");
 				let title = baseTitle;
@@ -2128,7 +2128,7 @@ function DashboardEditor(dashboard, editPanel) {
 			return el;
 		}
 		else if (prop.type === "dashboard") {
-			const el = F.c("div");
+			let el = F.c("div");
 			if (dashboardHandler) {
 				el.F.style = {
 					cursor: "pointer"
@@ -2149,7 +2149,7 @@ function DashboardEditor(dashboard, editPanel) {
 				el.title = "Änderung nicht unterstützt";
 			}
 
-			const updateEditor = async () => {
+			let updateEditor = async () => {
 				propSetToggle.state(isAnyValueSet(prop));
 				let value = getSameValueOrDefault(prop, null, "~");
 				if (value && value !== "~" && dashboardDescriptionProvider) {
@@ -2168,7 +2168,7 @@ function DashboardEditor(dashboard, editPanel) {
 			return el;
 		}
 		else if (prop.type === "custom") {
-			const el = F.c("div");
+			let el = F.c("div");
 			if (prop.editor) {
 				el.F.style = {
 					cursor: "pointer"
@@ -2189,7 +2189,7 @@ function DashboardEditor(dashboard, editPanel) {
 				el.title = "Änderung nicht unterstützt";
 			}
 
-			const updateEditor = async () => {
+			let updateEditor = async () => {
 				propSetToggle.state(isAnyValueSet(prop));
 				let value = getSameValueOrDefault(prop, null, "~");
 				if (value && value !== "~" && prop.displayValue) {
@@ -2209,14 +2209,14 @@ function DashboardEditor(dashboard, editPanel) {
 		}
 		else if (prop.type === "array") {
 			if (editObjects.length > 1) {
-				const el = F.c("div");
+				let el = F.c("div");
 				el.textContent = "~";
 				return el;
 			}
-			const el = F.c("div");
-			const updateView = () => {
-				const value = prop.getter(editObjects[0]);
-				const svg = '<svg width="13" height="10"><path d="M0,4 L4,4 4,2 8,5 4,8 4,6 0,6Z" fill="#c0c0c0"/></svg>';
+			let el = F.c("div");
+			let updateView = () => {
+				let value = prop.getter(editObjects[0]);
+				let svg = '<svg width="13" height="10"><path d="M0,4 L4,4 4,2 8,5 4,8 4,6 0,6Z" fill="#c0c0c0"/></svg>';
 				if (value)
 					el.innerHTML = svg + value.length + (value.length === 1 ? " Element" : " Elemente");
 				else
@@ -2238,7 +2238,7 @@ function DashboardEditor(dashboard, editPanel) {
 		}
 		else {
 			// Unknown property type
-			const el = F.c("div");
+			let el = F.c("div");
 			el.textContent = getSameValueOrDefault(prop, "", "~");
 			return el;
 		}
@@ -2294,7 +2294,7 @@ function DashboardEditor(dashboard, editPanel) {
 			prop.key.includes(":") ||
 			selectedItems.some(i => !i._redraw);
 		editObjects.forEach(o => {
-			const val = typeof value === "function" ? value(o) : value;
+			let val = typeof value === "function" ? value(o) : value;
 			prop.setter(o, val);
 			if (parentObjects.length > 1) {
 				// We're in a subobject path, only one item can be selected
@@ -2306,7 +2306,7 @@ function DashboardEditor(dashboard, editPanel) {
 			}
 		});
 		let didRelayout = false;
-		const redrawRecursive = prop.key.substring(0, 8) === "options:";
+		let redrawRecursive = prop.key.substring(0, 8) === "options:";
 		if (needRelayout) {
 			if (redrawRecursive)
 				dashboard.setOptions();   // Re-apply existing options, also considers root layout override options

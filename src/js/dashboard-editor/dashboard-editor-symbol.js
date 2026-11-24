@@ -340,7 +340,7 @@ async function symbolEditor(dashboard, editObjects, prop) {
 
 	colorButton.on("click", async () => {
 		// Remember dark theme now, it may change during colour selection
-		const isDark = dashboard.isDark();
+		let isDark = dashboard.isDark();
 		let [lightColor, darkColor] = currentColor.split(";").map(c => c.trim().toLowerCase());
 		let color = isDark && darkColor !== undefined ? darkColor : lightColor;
 

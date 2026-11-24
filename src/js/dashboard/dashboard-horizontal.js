@@ -29,20 +29,20 @@ let horizontalDashboardPlugin = {
 	// dashboard: The managing Dashboard instance.
 	addItem: (container, item, options, dashboard) => {
 		// Create copy of options object
-		const newOptions = Object.assign({}, options, item.overrideOptions);
+		let newOptions = Object.assign({}, options, item.overrideOptions);
 
 		item.items && item.items.forEach(i => i._parent = item);
 
 		let usedItems = 0;
 		let compareValue = a => typeof a === "number" ? a : Number.MAX_SAFE_INTEGER;
-		const visibleItems = item.items ? item.items.filter(i => !i.hidden) : [];
+		let visibleItems = item.items ? item.items.filter(i => !i.hidden) : [];
 		let sortedItems = visibleItems.concat().sort((a, b) => compareValue(a[itemType + ":rowPriority"]) - compareValue(b[itemType + ":rowPriority"]));
 
 		// Create outer border
 		let padding = 0;
 		let innerContainer = document.createElement("div");
 		innerContainer.classList.add("horizontal-item-inner");
-		const background = GraphicTools.selectColor(item.background, "b", !!options.dark);
+		let background = GraphicTools.selectColor(item.background, "b", !!options.dark);
 		if (background) {
 			container.style.backgroundColor = background;
 			item._effectiveBackground = GraphicTools.blendColor(item._parent._effectiveBackground, background);
@@ -50,9 +50,9 @@ let horizontalDashboardPlugin = {
 		else {
 			item._effectiveBackground = item._parent._effectiveBackground;
 		}
-		const textColor = GraphicTools.getTextColor(item._effectiveBackground);
+		let textColor = GraphicTools.getTextColor(item._effectiveBackground);
 		if (item.title) {
-			const titleBox = document.createElement("div");
+			let titleBox = document.createElement("div");
 			titleBox.classList.add("title-box");
 			titleBox.textContent = item.title;
 			titleBox.style.color = textColor;
@@ -146,7 +146,7 @@ let horizontalDashboardPlugin = {
 			let freeWidth = maxWidth - totalMinWidth;
 			// Arrange items with maxWidth first because they can leave more space for unconstrained
 			// items (which may come earlier in the row)
-			const rowItemsMaxWidthFirst = rowItems
+			let rowItemsMaxWidthFirst = rowItems
 				.concat()
 				.sort((a, b) => !!b[itemType + ":maxWidth"] - !!a[itemType + ":maxWidth"]);
 			for (let child of rowItemsMaxWidthFirst) {
@@ -171,7 +171,7 @@ let horizontalDashboardPlugin = {
 			let itemX = 0;
 			let gapElement;
 			let prevGapChild;
-			const gapElements = [];
+			let gapElements = [];
 			for (let child of rowItems) {
 				let gapOffset = 0;
 				if (prevGapChild)
@@ -192,7 +192,7 @@ let horizontalDashboardPlugin = {
 				});
 				prevGapChild = child;
 
-				const childIsLayout = dashboard.isLayoutType(child.type);
+				let childIsLayout = dashboard.isLayoutType(child.type);
 
 				let node, isNewNode = false;
 				if (child._node && !childIsLayout) {
@@ -223,7 +223,7 @@ let horizontalDashboardPlugin = {
 					minHeight = 100;
 				}
 				else {
-					const plugin = dashboard.getPlugin(child.type);
+					let plugin = dashboard.getPlugin(child.type);
 					if (plugin && plugin.itemMinSize)
 						minHeight = plugin.itemMinSize[1];
 				}

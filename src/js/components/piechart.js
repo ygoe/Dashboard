@@ -126,7 +126,7 @@ function PieChart(container, options) {
 
 		let x = 0;
 		for (let value of values) {
-			const labelWidth = 16 + Math.ceil(GraphicTools.getTextWidth(value.label, fontSize, fontFamily));
+			let labelWidth = 16 + Math.ceil(GraphicTools.getTextWidth(value.label, fontSize, fontFamily));
 			if (x > 0 && x + labelWidth > dataWidth - 2 * labelHPadding) {
 				// Does not fit in the same line, move to next line
 				headerHeight += Math.round(fontSize * 1.3);
@@ -151,8 +151,8 @@ function PieChart(container, options) {
 
 		let x = 0, y = 0;
 		for (let value of values) {
-			const textWidth = Math.ceil(GraphicTools.getTextWidth(value.label, fontSize, fontFamily));
-			const labelWidth = 16 + textWidth;
+			let textWidth = Math.ceil(GraphicTools.getTextWidth(value.label, fontSize, fontFamily));
+			let labelWidth = 16 + textWidth;
 			if (x > 0 && x + labelWidth > dataWidth - 2 * labelHPadding) {
 				// Does not fit in the same line, move to next line
 				y += Math.round(fontSize * 1.3);
@@ -166,7 +166,7 @@ function PieChart(container, options) {
 				"stroke": value.hidden ? selectColor(value.color) || selectColor("black;white") : "none",
 				"fill": value.hidden ? "none" : selectColor(value.color) || selectColor("black;white")
 			});
-			const circleRect = SVG.create("rect", svg.labels, null, {
+			let circleRect = SVG.create("rect", svg.labels, null, {
 				"x": x - 3,
 				"y": y - 4,
 				"width": 3 + 13,
@@ -192,7 +192,7 @@ function PieChart(container, options) {
 			});
 			x += 14;
 
-			const labelText = SVG.create("text", svg.labels, null, {
+			let labelText = SVG.create("text", svg.labels, null, {
 				"x": x,
 				"y": y,
 				"dominant-baseline": "hanging",
@@ -227,11 +227,11 @@ function PieChart(container, options) {
 			let endDegrees = 0;
 			for (let value of values) {
 				if (!value.hidden && value._value > 0) {
-					const rel = value._value / sum;
+					let rel = value._value / sum;
 					startDegrees = endDegrees;
 					endDegrees = startDegrees + rel * 360;
 					if (startDegrees === 0 && endDegrees === 360) {
-						const pie = SVG.create("path", svg.data, null, {
+						let pie = SVG.create("path", svg.data, null, {
 							"d": "M " + pointToData(getArcPoint(0, radius)) +
 								" A " + radius + " " + radius + " 0 0 1 " + pointToData(getArcPoint(180, radius)) +
 								" A " + radius + " " + radius + " 0 0 1 " + pointToData(getArcPoint(360, radius)) +
@@ -245,8 +245,8 @@ function PieChart(container, options) {
 						});
 					}
 					else {
-						const largeArc = rel > 0.5 ? 1 : 0;
-						const pie = SVG.create("path", svg.data, null, {
+						let largeArc = rel > 0.5 ? 1 : 0;
+						let pie = SVG.create("path", svg.data, null, {
 							"d": "M " + pointToData(getArcPoint(startDegrees, holeRadius)) +
 								" L " + pointToData(getArcPoint(startDegrees, radius)) +
 								" A " + radius + " " + radius + " 0 " + largeArc + " 1 " + pointToData(getArcPoint(endDegrees, radius)) +
@@ -258,17 +258,17 @@ function PieChart(container, options) {
 						});
 					}
 
-					const arcLength = 2 * radius * Math.PI * rel;
-					const valueFontSize = fontSize * 0.8;
+					let arcLength = 2 * radius * Math.PI * rel;
+					let valueFontSize = fontSize * 0.8;
 					if (arcLength >= valueFontSize * 3) {
-						const valueText = Math.round(rel * 100) + " %";
-						const textWidth = GraphicTools.getTextWidth(valueText, valueFontSize, fontFamily);
-						const labelDegrees = (startDegrees + endDegrees) / 2;
-						const labelXOffset = -Math.abs(Math.cos(getRad(labelDegrees))) * (textWidth / 2 - valueFontSize / 2);
-						const labelRadius = Math.max(radius * 0.75, (holeRadius + radius) / 2) +
+						let valueText = Math.round(rel * 100) + " %";
+						let textWidth = GraphicTools.getTextWidth(valueText, valueFontSize, fontFamily);
+						let labelDegrees = (startDegrees + endDegrees) / 2;
+						let labelXOffset = -Math.abs(Math.cos(getRad(labelDegrees))) * (textWidth / 2 - valueFontSize / 2);
+						let labelRadius = Math.max(radius * 0.75, (holeRadius + radius) / 2) +
 							Math.max(0, 1 - 2 * holeRadius / radius) * (radius * 0.1 - valueFontSize / 2 + labelXOffset * 0.25);
-						const labelPoint = getArcPoint(labelDegrees, labelRadius);
-						const labelText = SVG.create("text", svg.values, null, {
+						let labelPoint = getArcPoint(labelDegrees, labelRadius);
+						let labelText = SVG.create("text", svg.values, null, {
 							"x": labelPoint[0],
 							"y": labelPoint[1],
 							"dy": valueFontSize / 10,   // fixed compensation based on dominant-baseline=middle
@@ -285,7 +285,7 @@ function PieChart(container, options) {
 		}
 		else {
 			// sum <= 0, no data available, draw hollow pie
-			const pie = SVG.create("path", svg.data, null, {
+			let pie = SVG.create("path", svg.data, null, {
 				"d": "M " + pointToData(getArcPoint(0, radius)) +
 					" A " + radius + " " + radius + " 0 0 1 " + pointToData(getArcPoint(180, radius)) +
 					" A " + radius + " " + radius + " 0 0 1 " + pointToData(getArcPoint(360, radius)) +
@@ -308,7 +308,7 @@ function PieChart(container, options) {
 	}
 
 	function getArcPoint(degrees, radius) {
-		const rad = getRad(degrees);
+		let rad = getRad(degrees);
 		return [
 			Math.round((centerX + Math.cos(rad) * radius) * 1000) / 1000,
 			Math.round((centerY - Math.sin(rad) * radius) * 1000) / 1000

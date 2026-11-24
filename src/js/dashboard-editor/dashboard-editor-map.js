@@ -147,7 +147,7 @@ let mapDashboardPlugin = {
 							if (item.zoom >= 11) decimals = 4;
 							if (item.zoom >= 15) decimals = 5;
 							if (item.zoom >= 19) decimals = 6;
-							const center = item._map.getCenter();
+							let center = item._map.getCenter();
 							item.lat = +center.lat.toFixed(decimals);
 							item.lng = +center.lng.toFixed(decimals);
 						}

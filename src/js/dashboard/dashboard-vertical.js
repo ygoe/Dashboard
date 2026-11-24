@@ -29,7 +29,7 @@ let verticalDashboardPlugin = {
 	// dashboard: The managing Dashboard instance.
 	addItem: (container, item, options, dashboard) => {
 		// Create copy of options object
-		const newOptions = Object.assign({}, options, item.overrideOptions);
+		let newOptions = Object.assign({}, options, item.overrideOptions);
 
 		item.items && item.items.forEach(i => i._parent = item);
 
@@ -48,7 +48,7 @@ let verticalDashboardPlugin = {
 			// Create outer border
 			let innerContainer = document.createElement("div");
 			innerContainer.classList.add("vertical-item-inner");
-			const background = GraphicTools.selectColor(item.background, "b", !!options.dark);
+			let background = GraphicTools.selectColor(item.background, "b", !!options.dark);
 			if (background) {
 				container.style.backgroundColor = background;
 				item._effectiveBackground = GraphicTools.blendColor(item._parent._effectiveBackground, background);
@@ -56,9 +56,9 @@ let verticalDashboardPlugin = {
 			else {
 				item._effectiveBackground = item._parent._effectiveBackground;
 			}
-			const textColor = GraphicTools.getTextColor(item._effectiveBackground);
+			let textColor = GraphicTools.getTextColor(item._effectiveBackground);
 			if (item.title) {
-				const titleBox = document.createElement("div");
+				let titleBox = document.createElement("div");
 				titleBox.classList.add("title-box");
 				titleBox.textContent = item.title;
 				titleBox.style.color = textColor;
@@ -90,14 +90,14 @@ let verticalDashboardPlugin = {
 			container = innerContainer;
 		}
 
-		const printLayout = item._isRootLayout && (options.printing || options.printPreview);
+		let printLayout = item._isRootLayout && (options.printing || options.printPreview);
 		let printPage;   // Current page container
 		let printPageTop;   // Vertical position where the current page starts
 		let printPageNo = 0;   // Current page number, starting at 1
 		const safetyMargin = 1;
 		let headerHeight = 0;
 		let footerHeight = 0;
-		const getElementTop = elem => {
+		let getElementTop = elem => {
 			let top = 0;
 			do {
 				if (!isNaN(elem.offsetTop))
@@ -106,7 +106,7 @@ let verticalDashboardPlugin = {
 			while (elem = elem.offsetParent);
 			return top;
 		};
-		const createNewPage = childNode => {
+		let createNewPage = childNode => {
 			// Create new page
 			printPageNo++;
 			//console.log("createNewPage: pageNo:", printPageNo);
@@ -132,7 +132,7 @@ let verticalDashboardPlugin = {
 			printPage.appendChild(childNode);
 
 			// Measure the page vertical position and expand its height to fill the printed page
-			const top = getElementTop(printPage);
+			let top = getElementTop(printPage);
 			printPageTop = top;
 			//console.log("printPageNo:", printPageNo, "printPageTop:", printPageTop);
 			printPage.style.height = (dashboard.viewportHeight - safetyMargin + 2 * options.pagePadding) + "px";
@@ -166,7 +166,7 @@ let verticalDashboardPlugin = {
 			}
 
 			// Add page footer
-			const footer = document.createElement("div");
+			let footer = document.createElement("div");
 			footer.style.position = "absolute";
 			footer.style.bottom = options.pagePadding + "px";
 			footer.style.left = options.pagePadding + "px";
@@ -226,7 +226,7 @@ let verticalDashboardPlugin = {
 			});
 			prevGapChild = child;
 
-			const childIsLayout = dashboard.isLayoutType(child.type);
+			let childIsLayout = dashboard.isLayoutType(child.type);
 
 			let node, isNewNode = false;
 			if (child._node && !childIsLayout) {
@@ -262,7 +262,7 @@ let verticalDashboardPlugin = {
 				minHeight = 100;
 			}
 			else {
-				const plugin = dashboard.getPlugin(child.type);
+				let plugin = dashboard.getPlugin(child.type);
 				if (plugin && plugin.itemMinSize)
 					minHeight = plugin.itemMinSize[1];
 			}
@@ -295,7 +295,7 @@ let verticalDashboardPlugin = {
 				}
 				// Move the new child element into the current print page container
 				printPage.appendChild(node);
-				const pageAvailHeight = dashboard.viewportHeight - headerHeight - footerHeight - safetyMargin;
+				let pageAvailHeight = dashboard.viewportHeight - headerHeight - footerHeight - safetyMargin;
 				if (node.offsetHeight > pageAvailHeight) {
 					// The element doesn't fit alone on a page
 					// Shrink it to fit the available page content height
@@ -303,8 +303,8 @@ let verticalDashboardPlugin = {
 					child._resize && child._resize();
 				}
 				// Measure the child element's position on the page
-				const bottom = getElementTop(node) + node.offsetHeight;
-				const currentPageHeight = bottom - printPageTop;
+				let bottom = getElementTop(node) + node.offsetHeight;
+				let currentPageHeight = bottom - printPageTop;
 				//console.log("bottom:", bottom, "currentPageHeight:", currentPageHeight, "limit:", dashboard.viewportHeight, "-", footerHeight, "-", safetyMargin, "=", pageAvailHeight);
 				if (currentPageHeight > pageAvailHeight) {
 					// New child element exceeds the current page
@@ -348,7 +348,7 @@ let verticalDashboardPlugin = {
 			// Set scale factor for non-printing mode
 			if (!printLayout) {
 				// Move all child elements into a sub container to scale
-				const subContainer = document.createElement("div");
+				let subContainer = document.createElement("div");
 				while (container.firstChild) {
 					subContainer.appendChild(container.firstChild);
 				}
@@ -359,7 +359,7 @@ let verticalDashboardPlugin = {
 			}
 
 			// Apply scaling correction bottom margin
-			const div = document.createElement("div");
+			let div = document.createElement("div");
 			div.style.height = "0";
 			div.innerHTML = "&nbsp;";
 			container.appendChild(div);

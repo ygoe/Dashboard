@@ -83,7 +83,7 @@ function Dashboard(container, rootLayout, options) {
 	let dropTarget, dropPosition;
 	let refreshAfterFontsLoaded = false;
 	let fontsLoaded = false;
-	const relayoutHandlers = [];
+	let relayoutHandlers = [];
 	let updateDataHandler;
 	let systemTimeOffset = 0;
 	let sourceIdResolver;
@@ -115,7 +115,7 @@ function Dashboard(container, rootLayout, options) {
 		clearInsertionMarker();
 
 		// Fix the current dashboard height and clear all elements
-		const origHeight = container.style.height;
+		let origHeight = container.style.height;
 		container.style.height = container.offsetHeight + "px";
 		container.replaceChildren();
 
@@ -241,7 +241,7 @@ function Dashboard(container, rootLayout, options) {
 
 	// Gets the minimum width of an item for a layout of the specified type.
 	this.getLayoutMinWidth = function (item, forType) {
-		const plugin = dashboardPlugins[item.type];
+		let plugin = dashboardPlugins[item.type];
 		if (plugin && typeof plugin.getLayoutMinWidth === "function") {
 			return plugin.getLayoutMinWidth(item, forType, instance);
 		}
@@ -250,7 +250,7 @@ function Dashboard(container, rootLayout, options) {
 			minWidth = 100;
 		}
 		if (minWidth === undefined) {
-			const plugin = this.getPlugin(item.type);
+			let plugin = this.getPlugin(item.type);
 			if (plugin?.itemMinSize)
 				minWidth = plugin.itemMinSize[0];
 		}
@@ -261,7 +261,7 @@ function Dashboard(container, rootLayout, options) {
 	// behaviour of the items.
 	this.setEditMode = editMode => {
 		container.classList.toggle("edit-mode", editMode);
-		const setEditMode = item => {
+		let setEditMode = item => {
 			item._setEditMode?.(editMode);
 			item.items?.forEach(i => setEditMode(i));
 		};
@@ -271,11 +271,11 @@ function Dashboard(container, rootLayout, options) {
 	// Extends an item's edit-mode change handler to add event listeners during edit mode.
 	// This lets the item handle pointer events for hovering, selection and drag&drop.
 	this.addDefaultEditModeBehavior = function (item, itemContainer) {
-		const prevHandler = item._setEditMode;
+		let prevHandler = item._setEditMode;
 		item._setEditMode = editMode => {
 			prevHandler && prevHandler(editMode);
 			if (editMode) {
-				const hoverHandler = e => {
+				let hoverHandler = e => {
 					if (e.type === "pointerleave") {
 						isPointerDown = false;
 						draggedItems = dropTarget = dropPosition = undefined;
@@ -284,7 +284,7 @@ function Dashboard(container, rootLayout, options) {
 					}
 					this.onHoverItem && this.onHoverItem(item, e.type === "pointerenter");
 				};
-				const pointerHandler = e => {
+				let pointerHandler = e => {
 					if (e.type === "pointerdown") {
 						e.stopPropagation();   // Don't trigger this event for parent items/elements also
 						if (!item._preventDrag) {
@@ -356,7 +356,7 @@ function Dashboard(container, rootLayout, options) {
 						}
 					}
 				};
-				const clickHandler = e => {
+				let clickHandler = e => {
 					if (isDragging)
 						return;   // Not a click but a completed drag
 
@@ -399,7 +399,7 @@ function Dashboard(container, rootLayout, options) {
 				highlightedItems.push(item);
 		}
 		else {
-			const index = highlightedItems.indexOf(item);
+			let index = highlightedItems.indexOf(item);
 			if (index !== -1)
 				highlightedItems.splice(index, 1);
 		}
@@ -416,7 +416,7 @@ function Dashboard(container, rootLayout, options) {
 
 	// Clears the highlighting state of all items.
 	this.clearHighlight = () => {
-		const oldHighlightedItems = highlightedItems.concat();
+		let oldHighlightedItems = highlightedItems.concat();
 		highlightedItems.length = 0;
 		oldHighlightedItems.forEach(i => updateHighlightSelect(i));
 	};
@@ -431,17 +431,17 @@ function Dashboard(container, rootLayout, options) {
 
 			// Scroll dashboard item into the middle of the viewport if it's not completely inside
 			if (item._node) {
-				const scrollParent = getScrollParent(container);
-				const pos = getElementVerticalPosition(item._node, scrollParent);
-				const viewportPos = pos - scrollParent.scrollTop;
+				let scrollParent = getScrollParent(container);
+				let pos = getElementVerticalPosition(item._node, scrollParent);
+				let viewportPos = pos - scrollParent.scrollTop;
 				if (viewportPos < 0 || viewportPos + item._node.offsetHeight > scrollParent.clientHeight) {
-					const top = pos - scrollParent.clientHeight / 2 + item._node.offsetHeight / 2;
+					let top = pos - scrollParent.clientHeight / 2 + item._node.offsetHeight / 2;
 					scrollParent.scrollTo({ top: top, behavior: "smooth" });
 				}
 			}
 		}
 		else {
-			const index = selectedItems.indexOf(item);
+			let index = selectedItems.indexOf(item);
 			if (index !== -1)
 				selectedItems.splice(index, 1);
 		}
@@ -450,7 +450,7 @@ function Dashboard(container, rootLayout, options) {
 
 	// Clears the selection state of all items.
 	this.clearSelection = () => {
-		const oldSelectedItems = selectedItems.concat();
+		let oldSelectedItems = selectedItems.concat();
 		selectedItems.length = 0;
 		oldSelectedItems.forEach(i => updateHighlightSelect(i));
 	};
@@ -624,8 +624,8 @@ function Dashboard(container, rootLayout, options) {
 			}
 			cssPageStyle.innerHTML = "@page { size: A4 " + (rootOptions.landscapeOrientation ? "landscape" : "portrait") + "; margin: 1cm; }";
 
-			const pageHeightCm = rootOptions.landscapeOrientation ? 21 : 29.7;
-			const pageWidthCm = rootOptions.landscapeOrientation ? 29.7 : 21;
+			let pageHeightCm = rootOptions.landscapeOrientation ? 21 : 29.7;
+			let pageWidthCm = rootOptions.landscapeOrientation ? 29.7 : 21;
 			const pagePaddingCm = 1;
 			const dpi = 96;   // CSS constant, do not change
 			instance.viewportHeight = (pageHeightCm - 2 * pagePaddingCm) / 2.54 * dpi;
@@ -636,7 +636,7 @@ function Dashboard(container, rootLayout, options) {
 		// window.innerHeight changes when the URL bar becomes (in)visible in mobile browsers
 		// whereas the length 100svh does not.
 		// So we determine that once and use it for our fixed layout calculations.
-		const div = document.createElement("div");
+		let div = document.createElement("div");
 		div.style.visibility = "hidden";
 		div.style.marginTop = "-100svh";
 		div.style.height = "100svh";
@@ -648,7 +648,7 @@ function Dashboard(container, rootLayout, options) {
 	// Gets all visible content items in the dashboard layout. The result is a flat array and does
 	// not contain any layout items.
 	function getVisibleContentItems(layout) {
-		const items = [];
+		let items = [];
 		if (layout.items) {
 			for (let item of layout.items) {
 				if (!item.hidden) {
@@ -674,8 +674,8 @@ function Dashboard(container, rootLayout, options) {
 	// A caller may reuse items of the current layout in the new one, so an item may only be removed
 	// after making sure that it is gone for good.
 	function removeUnusedItems(oldLayout, newLayout) {
-		const keptItems = new Set();
-		const collectItems = item => {
+		let keptItems = new Set();
+		let collectItems = item => {
 			keptItems.add(item);
 			item.items?.forEach(collectItems);
 		};
@@ -683,8 +683,8 @@ function Dashboard(container, rootLayout, options) {
 
 		// The _remove function of a layout item removes its child items as well, so it must not be
 		// called anywhere above a kept item. Those layouts stay, only their unused parts are removed.
-		const containsKeptItem = item => keptItems.has(item) || !!item.items?.some(containsKeptItem);
-		const removeItem = item => {
+		let containsKeptItem = item => keptItems.has(item) || !!item.items?.some(containsKeptItem);
+		let removeItem = item => {
 			if (containsKeptItem(item))
 				item.items?.forEach(removeItem);
 			else
@@ -700,8 +700,8 @@ function Dashboard(container, rootLayout, options) {
 	// options: The current dashboard options.
 	// overrideType: If set, an item of this type is added, regardless any specification in the item itself. Used for the root layout.
 	function addItem(container, item, options, overrideType) {
-		const type = overrideType ? overrideType : item.type;
-		const plugin = dashboardPlugins[type];
+		let type = overrideType ? overrideType : item.type;
+		let plugin = dashboardPlugins[type];
 		if (plugin) {
 			plugin.addItem(container, item, options, instance);
 		}
@@ -717,7 +717,7 @@ function Dashboard(container, rootLayout, options) {
 
 	// Gets a value indicating whether an item type is a layout type.
 	function isLayoutType(type) {
-		const plugin = dashboardPlugins[type];
+		let plugin = dashboardPlugins[type];
 		if (plugin) {
 			return !!plugin.isLayoutType;
 		}
@@ -726,7 +726,7 @@ function Dashboard(container, rootLayout, options) {
 
 	// Gets the SVG element source code that displays the icon of an item type.
 	function getTypeIcon(type) {
-		const plugin = dashboardPlugins[type];
+		let plugin = dashboardPlugins[type];
 		if (plugin) {
 			if (plugin.iconSVG) {
 				return plugin.iconSVG;
@@ -770,9 +770,9 @@ function Dashboard(container, rootLayout, options) {
 	// item: The item definition that includes the background.
 	// options: The current dashboard options.
 	function setItemBackground(container, item, options) {
-		const background = getItemBackground(item, options);
+		let background = getItemBackground(item, options);
 		container.style.backgroundColor = background ? background : "";
-		const parentBackground = item._parent._effectiveBackground;
+		let parentBackground = item._parent._effectiveBackground;
 		item._effectiveBackground = background ?
 			GraphicTools.blendColor(parentBackground, background) :
 			parentBackground;
@@ -797,7 +797,7 @@ function Dashboard(container, rootLayout, options) {
 		if (options.hideLinkIcons)
 			return null;
 
-		const icon = SVG.create("svg", container, null, {
+		let icon = SVG.create("svg", container, null, {
 			"width": "9px",
 			"height": "9px",
 			"class": "link-icon",
@@ -818,7 +818,7 @@ function Dashboard(container, rootLayout, options) {
 	// item: The item definitions that includes the title.
 	// options: The current dashboard options.
 	function addTitle(container, item, options) {
-		const titleElement = document.createElement("span");
+		let titleElement = document.createElement("span");
 		titleElement.style.display = "block";
 		titleElement.style.whiteSpace = "pre-wrap";
 		titleElement.style.fontWeight = "600";
@@ -826,7 +826,7 @@ function Dashboard(container, rootLayout, options) {
 		container.appendChild(titleElement);
 
 		if (item.updateIndicator) {
-			const updateIndicator = document.createElement("span");
+			let updateIndicator = document.createElement("span");
 			updateIndicator.classList.add("update-indicator");
 			updateIndicator.style.display = "block";
 			updateIndicator.style.float = "right";
@@ -851,7 +851,7 @@ function Dashboard(container, rootLayout, options) {
 		// (placeholder titles can be used for vertical alignment with items next to it)
 		if (titleElement.style) {
 			// We have a real title element (not a dummy for a missing title)
-			const isPlaceholderTitle = item.title && (item.title + "").trim().length === 0;
+			let isPlaceholderTitle = item.title && (item.title + "").trim().length === 0;
 			if (isPlaceholderTitle && item._singleInRow) {
 				titleElement.style.display = "none";
 			}
@@ -859,19 +859,19 @@ function Dashboard(container, rootLayout, options) {
 				titleElement.style.display = "block";
 			}
 
-			const background = getItemBackground(item, options);
-			const horizPadding = background ? 6 : 0;
-			const topPadding = item.title && background ? 4 : 0;
-			const bottomPadding = item.title ? 4 : 0;
+			let background = getItemBackground(item, options);
+			let horizPadding = background ? 6 : 0;
+			let topPadding = item.title && background ? 4 : 0;
+			let bottomPadding = item.title ? 4 : 0;
 			titleElement.style.padding = `${topPadding}px ${horizPadding}px ${bottomPadding}px`;
 			if (titleElement.parentElement?.tagName.toLowerCase() !== "a")
 				titleElement.style.color = GraphicTools.getTextColor(item._effectiveBackground);
 
 			if (item.updateIndicator) {
-				const updateIndicator = titleElement.getElementsByClassName("update-indicator")[0];
+				let updateIndicator = titleElement.getElementsByClassName("update-indicator")[0];
 				if (updateIndicator) {
 					// Indicator needs to regular top padding anyway, but it's not there yet without a title
-					const noTitleTopPadding = item.title ? 0 : 4;
+					let noTitleTopPadding = item.title ? 0 : 4;
 					updateIndicator.style.marginTop = (noTitleTopPadding + topPadding + 2) + "px";
 				}
 			}
@@ -882,7 +882,7 @@ function Dashboard(container, rootLayout, options) {
 	//
 	// titleElement: The title HTML element.
 	function flashUpdateIndicator(titleElement) {
-		const updateIndicator = titleElement.getElementsByClassName("update-indicator")[0];
+		let updateIndicator = titleElement.getElementsByClassName("update-indicator")[0];
 		if (updateIndicator) {
 			updateIndicator.animate([
 				{ background: titleElement.style.color },
@@ -902,18 +902,18 @@ function Dashboard(container, rootLayout, options) {
 	// options: The current dashboard options.
 	function addUnknown(container, item, options) {
 		container.style.overflow = "hidden";
-		const background = getItemBackground(item, options);
+		let background = getItemBackground(item, options);
 		if (background)
 			container.style.background = background;
 		let title = addTitle(container, item, options);
-		const padding = background ? 6 : 0;
+		let padding = background ? 6 : 0;
 
-		const contentElement = document.createElement("span");
+		let contentElement = document.createElement("span");
 		contentElement.style.display = "block";
 		contentElement.style.textAlign = "center";
 		container.appendChild(contentElement);
 
-		const textElement = document.createElement("span");
+		let textElement = document.createElement("span");
 		textElement.style.border = "2px solid";
 		textElement.style.padding = "0 0.5em";
 		textElement.textContent = "?";
@@ -921,7 +921,7 @@ function Dashboard(container, rootLayout, options) {
 		contentElement.appendChild(textElement);
 
 		item._resize = () => {
-			const availHeight = container.offsetHeight - 2 * padding - title.offsetHeight;
+			let availHeight = container.offsetHeight - 2 * padding - title.offsetHeight;
 			let fontSize = Math.min(availHeight / 2, 50);
 			contentElement.style.fontSize = fontSize + "px";
 			while (textElement.offsetWidth > container.offsetWidth - 2 * padding && fontSize > 10) {
@@ -944,7 +944,7 @@ function Dashboard(container, rootLayout, options) {
 	function addPlaceholder(container, item, options) {
 		container.style.overflow = "hidden";
 
-		const contentElement = document.createElement("div");
+		let contentElement = document.createElement("div");
 		contentElement.style.position = "absolute";
 		contentElement.style.top = "0";
 		contentElement.style.bottom = "0";
@@ -964,8 +964,8 @@ function Dashboard(container, rootLayout, options) {
 	function updateHighlightSelect(item) {
 		if (item._node) {
 			//const highlighted = highlightedItems.includes(item);
-			const highlighted = item === highlightedItems[highlightedItems.length - 1];
-			const selected = selectedItems.includes(item);
+			let highlighted = item === highlightedItems[highlightedItems.length - 1];
+			let selected = selectedItems.includes(item);
 			let color;
 			if (highlighted && selected)
 				color = "var(--dashboard-item-selected-hover)";
@@ -998,7 +998,7 @@ function Dashboard(container, rootLayout, options) {
 		dropGaps.forEach(g => {
 			// The gap element has zero surface to not affect the layout.
 			// Increase the area across the element's length to make it visible to hit testing.
-			const rect = cloneRect(g.element.getBoundingClientRect());
+			let rect = cloneRect(g.element.getBoundingClientRect());
 			switch (g.orientation) {
 				case "horizontal":
 					rect.top -= 10;
@@ -1018,7 +1018,7 @@ function Dashboard(container, rootLayout, options) {
 				item: g
 			});
 		});
-		const addItem = (item, level) => {
+		let addItem = (item, level) => {
 			if (item._node) {
 				hitTestRegions.push({
 					type: "item",
@@ -1045,15 +1045,15 @@ function Dashboard(container, rootLayout, options) {
 	// y: The Y coordinate of the pointer, relative to the document.
 	function updateInsertionMarker(x, y) {
 		// Select all rectangles under the pointer
-		const hitResult = hitTestRegions.filter(r => rectContains(r.rect, x, y));
+		let hitResult = hitTestRegions.filter(r => rectContains(r.rect, x, y));
 		// Sort dropGaps first, then items:
 		// * When hovering a gap area, always take that
 		// * When hovering overlapping gap areas, use the one that's highest in the hierarchy (has the least parents)
 		// * When hovering a content item (no layout, not a gap), use the nearest directly adjacent gap (no grandparents)
 		// * Layout items can define their own behaviour, implemented with item._onDrag
 		hitResult.sort((a, b) => {
-			const aTypeValue = hitTestTypeValue(a.type);
-			const bTypeValue = hitTestTypeValue(b.type);
+			let aTypeValue = hitTestTypeValue(a.type);
+			let bTypeValue = hitTestTypeValue(b.type);
 			if (aTypeValue !== bTypeValue)
 				return aTypeValue - bTypeValue;
 			if (a.type === "item")
@@ -1097,8 +1097,8 @@ function Dashboard(container, rootLayout, options) {
 					}
 					else {
 						// Find the nearest gap before or after the item
-						const dropGapBefore = hitTestRegions.find(r => r.type === "dropGap" && r.item.nextItem === hitItem);
-						const dropGapAfter = hitTestRegions.find(r => r.type === "dropGap" && r.item.prevItem === hitItem);
+						let dropGapBefore = hitTestRegions.find(r => r.type === "dropGap" && r.item.nextItem === hitItem);
+						let dropGapAfter = hitTestRegions.find(r => r.type === "dropGap" && r.item.prevItem === hitItem);
 						if (!dropGapBefore && !dropGapAfter) {
 							clearInsertionMarker();
 							return;   // Nowhere to drop
@@ -1117,8 +1117,8 @@ function Dashboard(container, rootLayout, options) {
 							let middle;
 							switch (dropGapBefore.item.orientation) {
 								case "horizontal":
-									const yBefore = (dropGapBefore.rect.top + dropGapBefore.rect.bottom) / 2;
-									const yAfter = (dropGapAfter.rect.top + dropGapAfter.rect.bottom) / 2;
+									let yBefore = (dropGapBefore.rect.top + dropGapBefore.rect.bottom) / 2;
+									let yAfter = (dropGapAfter.rect.top + dropGapAfter.rect.bottom) / 2;
 									middle = (yBefore + yAfter) / 2;
 									if (y < middle) {
 										gap = dropGapBefore;
@@ -1132,8 +1132,8 @@ function Dashboard(container, rootLayout, options) {
 									}
 									break;
 								case "vertical":
-									const xBefore = (dropGapBefore.rect.left + dropGapBefore.rect.right) / 2;
-									const xAfter = (dropGapAfter.rect.left + dropGapAfter.rect.right) / 2;
+									let xBefore = (dropGapBefore.rect.left + dropGapBefore.rect.right) / 2;
+									let xAfter = (dropGapAfter.rect.left + dropGapAfter.rect.right) / 2;
 									middle = (xBefore + xAfter) / 2;
 									if (x < middle) {
 										gap = dropGapBefore;
@@ -1308,7 +1308,7 @@ Dashboard.addPlugin = plugin => {
 
 // Creates a default item property value getter.
 Dashboard.defaultPropertyGetter = function () {
-	const path = Array.from(arguments);   // arguments needs full function
+	let path = Array.from(arguments);   // arguments needs full function
 	let getter = item => {
 		let val = item;
 		for (let i = 0; i < path.length; i++) {
@@ -1324,7 +1324,7 @@ Dashboard.defaultPropertyGetter = function () {
 
 // Creates a default item property value setter.
 Dashboard.defaultPropertySetter = function () {
-	const path = Array.from(arguments);   // arguments needs full function
+	let path = Array.from(arguments);   // arguments needs full function
 	return (item, value) => {
 		let obj = item;
 		for (let i = 0; i < path.length - 1; i++) {
@@ -1333,7 +1333,7 @@ Dashboard.defaultPropertySetter = function () {
 				newObj = obj[path[i]] = {};
 			obj = newObj;
 		}
-		const lastPath = path[path.length - 1];
+		let lastPath = path[path.length - 1];
 		if (value !== undefined)
 			obj[lastPath] = value;
 		else
@@ -1343,7 +1343,7 @@ Dashboard.defaultPropertySetter = function () {
 
 // Creates an item property getter that returns a negated boolean value.
 Dashboard.negatingPropertyGetter = function () {
-	const defaultGetter = Dashboard.defaultPropertyGetter.apply(null, arguments);
+	let defaultGetter = Dashboard.defaultPropertyGetter.apply(null, arguments);
 	let getter = item => {
 		let value = defaultGetter(item);
 		if (value !== undefined)
@@ -1356,7 +1356,7 @@ Dashboard.negatingPropertyGetter = function () {
 
 // Creates an item property setter that sets a negated boolean value.
 Dashboard.negatingPropertySetter = function () {
-	const defaultSetter = Dashboard.defaultPropertySetter.apply(null, arguments);
+	let defaultSetter = Dashboard.defaultPropertySetter.apply(null, arguments);
 	return (item, value) => {
 		if (value !== undefined)
 			value = !value;
@@ -1368,16 +1368,16 @@ Dashboard.negatingPropertySetter = function () {
 // internal/temporary properties. This can be used to duplicate an item or store the entire
 // dashboard layout in a database.
 Dashboard.cleanJSON = function (item, space) {
-	const processItem = (item, type, subkey) => {
+	let processItem = (item, type, subkey) => {
 		if (!type)
 			type = item.type;
 		if (!type && item._isRootLayout)
 			type = "vertical";
-		const plugin = dashboardPlugins[type];
+		let plugin = dashboardPlugins[type];
 		if (!plugin)
 			return;   // Unknown item plugin
-		const properties = plugin.getProperties(subkey);
-		const cleanObj = {};
+		let properties = plugin.getProperties(subkey);
+		let cleanObj = {};
 		// Iterate (and add) object keys in sorted order for a hopefully deterministic JSON result
 		Object.keys(item).sort().forEach(key => {
 			// Remove internal properties
@@ -1385,7 +1385,7 @@ Dashboard.cleanJSON = function (item, space) {
 				return;
 			// Check for existing type properties
 			if (key.includes(":")) {
-				const parts = key.split(":");
+				let parts = key.split(":");
 				if (parts[0] === "options") {
 					// Check for valid options
 					if (!["itemSpacing", "defaultItemBackground"].includes(parts[1]))
@@ -1398,11 +1398,11 @@ Dashboard.cleanJSON = function (item, space) {
 				}
 				else {
 					// Check for valid layout properties
-					const layoutPlugin = dashboardPlugins[parts[0]];
+					let layoutPlugin = dashboardPlugins[parts[0]];
 					if (!layoutPlugin || !layoutPlugin.isLayoutType || !layoutPlugin.getChildProperties)
 						return;   // Unknown layout plugin
-					const layoutProperties = layoutPlugin.getChildProperties();
-					const prop = layoutProperties.filter(p => p.key === key)[0];
+					let layoutProperties = layoutPlugin.getChildProperties();
+					let prop = layoutProperties.filter(p => p.key === key)[0];
 					if (!prop)
 						return;   // Unknown layout property
 					let foundInParents = false;
@@ -1450,7 +1450,7 @@ Dashboard.cleanJSON = function (item, space) {
 				return;   // Handled
 			}
 			else {
-				const prop = properties.filter(p => p.key === key)[0];
+				let prop = properties.filter(p => p.key === key)[0];
 				if (!prop)
 					return;   // Unknown property
 				if (Array.isArray(item[key])) {

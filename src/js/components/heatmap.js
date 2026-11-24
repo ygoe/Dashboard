@@ -151,7 +151,7 @@ function HeatMap(container, options) {
 			fontFamily = getComputedStyle(document.body)["font-family"];
 		fontSize = (fontSize || 1) * +getComputedStyle(document.body)["font-size"].replace("px", "");
 		verticalHeaders = !!options.verticalHeaders;
-		const timeSpanChanged =
+		let timeSpanChanged =
 			options.rowInterval !== rowInterval ||
 			!!options.alignTimeSpan !== alignTimeSpan ||
 			options.currentTimeOverride !== currentTimeOverride;   // mostly true if any Date is set
@@ -238,8 +238,8 @@ function HeatMap(container, options) {
 	function updateTime() {
 		clearTimeout(updateTimeout);
 
-		const now = currentTimeOverride ? currentTimeOverride : new Date(Date.now() - systemTimeOffset);
-		const useTimer = !currentTimeOverride;
+		let now = currentTimeOverride ? currentTimeOverride : new Date(Date.now() - systemTimeOffset);
+		let useTimer = !currentTimeOverride;
 
 		rowTimeInterval = new TimeInterval(rowInterval);
 		stepRowTimeInterval = rowTimeInterval;
@@ -257,7 +257,7 @@ function HeatMap(container, options) {
 			maxTime = stepRowTimeInterval.getOffset(now, 1);
 		// Week row intervals cannot be aligned
 		if (alignTimeSpan && rowTimeInterval.getType() !== TimeInterval.WEEK) {
-			const allTimeInterval = new TimeInterval(rowInterval * rowCount);
+			let allTimeInterval = new TimeInterval(rowInterval * rowCount);
 			if (!allTimeInterval.isOffset(now, 0))
 				maxTime = allTimeInterval.getOffset(now, 1);
 		}
@@ -451,15 +451,15 @@ function HeatMap(container, options) {
 		rowHeaders = [];
 		rowHeaderWidth = 0;
 		for (let r = 0; r < rowCount; r++) {
-			const rowStartTime = stepRowTimeInterval.getOffset(maxTime, (r - rowCount) * stepRowFactor);
-			const text = timeFormat(rowStartTime);
+			let rowStartTime = stepRowTimeInterval.getOffset(maxTime, (r - rowCount) * stepRowFactor);
+			let text = timeFormat(rowStartTime);
 			rowHeaders.push([rowStartTime, text]);
-			const textWidth = Math.ceil(GraphicTools.getTextWidth(text, fontSize, fontFamily));
+			let textWidth = Math.ceil(GraphicTools.getTextWidth(text, fontSize, fontFamily));
 			if (textWidth > rowHeaderWidth)
 				rowHeaderWidth = textWidth;
 		}
 		if (aggregateRow) {
-			const textWidth = Math.ceil(GraphicTools.getTextWidth(aggregateLabels[aggregateRow], fontSize, fontFamily, "bold"));
+			let textWidth = Math.ceil(GraphicTools.getTextWidth(aggregateLabels[aggregateRow], fontSize, fontFamily, "bold"));
 			if (textWidth > rowHeaderWidth)
 				rowHeaderWidth = textWidth;
 		}
@@ -518,7 +518,7 @@ function HeatMap(container, options) {
 				}
 				else if ((c * columnTimeInterval.getCount()) % mod === 0) {
 					// A column spans more than 3 full intervals and this is at an "even" stop
-					const val = (c * columnTimeInterval.getCount()) / mod % modNext;
+					let val = (c * columnTimeInterval.getCount()) / mod % modNext;
 					if (rowTimeInterval.getType() === TimeInterval.WEEK)
 						text = TimeFormat.getShortWeekDays()[(val + 1) % 7];
 					else
@@ -529,7 +529,7 @@ function HeatMap(container, options) {
 				}
 				if (text !== "") {
 					visibleTextCount++;
-					const textWidth = Math.ceil(GraphicTools.getTextWidth(text, fontSize, fontFamily));
+					let textWidth = Math.ceil(GraphicTools.getTextWidth(text, fontSize, fontFamily));
 					if (textWidth > maxTextWidth)
 						maxTextWidth = textWidth;
 				}
@@ -555,8 +555,8 @@ function HeatMap(container, options) {
 		dataWidth = width - 2 * padding - rowHeaderWidth - (showGrid ? 2 * gap : 0);
 		dataHeight = height - 2 * padding - columnHeaderHeight - (showGrid ? 2 * gap : 0) - keyHeight;
 
-		const realRowCount = rowCount + (aggregateRow ? 1 : 0);
-		const realColumnCount = columnCount + (aggregateColumn ? 1 : 0);
+		let realRowCount = rowCount + (aggregateRow ? 1 : 0);
+		let realColumnCount = columnCount + (aggregateColumn ? 1 : 0);
 
 		hGap = gap;
 		while (hGap > 0 && dataWidth / realColumnCount - hGap < 4) {
@@ -591,7 +591,7 @@ function HeatMap(container, options) {
 		}
 
 		if (seriesList.length <= 1) {
-			const widthFactor = maxTextWidth * 1.1 * visibleTextCount / dataWidth;
+			let widthFactor = maxTextWidth * 1.1 * visibleTextCount / dataWidth;
 			let keepEvery = Math.ceil(widthFactor);
 			while (!Number.isInteger(visibleTextCount / keepEvery) && keepEvery < visibleTextCount) {
 				keepEvery++;
@@ -617,11 +617,11 @@ function HeatMap(container, options) {
 			"transform": "translate(" + padding + " " + (padding + columnHeaderHeight + (showGrid ? gap : 0)) + ")"
 		});
 
-		const realRowCount = rowCount + (aggregateRow ? 1 : 0);
-		const x = rowHeaderWidth - innerPadding;
+		let realRowCount = rowCount + (aggregateRow ? 1 : 0);
+		let x = rowHeaderWidth - innerPadding;
 		for (let r = 0; r < realRowCount; r++) {
-			const y = Math.ceil((r + 0.5) / realRowCount * (dataHeight + gap) - gap / 2);   // ceil: Prefer position further down
-			const text = SVG.create("text", svg.rowHeaders, null, {
+			let y = Math.ceil((r + 0.5) / realRowCount * (dataHeight + gap) - gap / 2);   // ceil: Prefer position further down
+			let text = SVG.create("text", svg.rowHeaders, null, {
 				"x": x,
 				"y": y,
 				"dominant-baseline": "middle",
@@ -645,10 +645,10 @@ function HeatMap(container, options) {
 			"transform": "translate(" + (padding + rowHeaderWidth + (showGrid ? gap : 0)) + " " + padding + ")"
 		});
 
-		const realColumnCount = columnCount + (aggregateColumn ? 1 : 0);
+		let realColumnCount = columnCount + (aggregateColumn ? 1 : 0);
 		for (let c = 0; c < realColumnCount; c++) {
 			let text;
-			const x = (xGridArray[c] + xGridArray[c + 1] - hGap) / 2;
+			let x = (xGridArray[c] + xGridArray[c + 1] - hGap) / 2;
 			if (verticalHeaders) {
 				let g = SVG.create("g", svg.columnHeaders, null, {
 					"transform": "translate(" + x + ", " + (columnHeaderHeight - innerPadding) + ")"
@@ -687,18 +687,18 @@ function HeatMap(container, options) {
 			"transform": "translate(" + (padding + rowHeaderWidth) + " " + (padding + columnHeaderHeight + dataHeight) + ")"
 		});
 
-		const valueDecimals = seriesList[0]?.valueDecimals ?? 0;
-		const minText = GraphicTools.formatNumber(minValue, valueDecimals);
-		const maxText = GraphicTools.formatNumber(maxValue, valueDecimals) + (unit ? " " + unit : "");
-		const minTextWidth = Math.ceil(GraphicTools.getTextWidth(minText, fontSize, fontFamily));
-		const maxTextWidth = Math.ceil(GraphicTools.getTextWidth(maxText, fontSize, fontFamily));
+		let valueDecimals = seriesList[0]?.valueDecimals ?? 0;
+		let minText = GraphicTools.formatNumber(minValue, valueDecimals);
+		let maxText = GraphicTools.formatNumber(maxValue, valueDecimals) + (unit ? " " + unit : "");
+		let minTextWidth = Math.ceil(GraphicTools.getTextWidth(minText, fontSize, fontFamily));
+		let maxTextWidth = Math.ceil(GraphicTools.getTextWidth(maxText, fontSize, fontFamily));
 
-		const yOffset = Math.ceil(fontSize * 0.2);
-		const height = dpRound(fontSize * 0.75);
-		const rectWidth = Math.max(40, Math.min(Math.min(dataWidth * 0.5, 150), dataWidth - 2 * innerPadding - minTextWidth - maxTextWidth));
+		let yOffset = Math.ceil(fontSize * 0.2);
+		let height = dpRound(fontSize * 0.75);
+		let rectWidth = Math.max(40, Math.min(Math.min(dataWidth * 0.5, 150), dataWidth - 2 * innerPadding - minTextWidth - maxTextWidth));
 
-		const gradId = "heatmap-" + heatMapNum + "-key-grad";
-		const keyGrad = SVG.create("linearGradient", svg.defs, null, {
+		let gradId = "heatmap-" + heatMapNum + "-key-grad";
+		let keyGrad = SVG.create("linearGradient", svg.defs, null, {
 			"id": gradId
 		});
 		// SVG doesn't support color gradients by hue, so we calculate the gradient stop every 5%
@@ -711,7 +711,7 @@ function HeatMap(container, options) {
 		}
 
 		let x = dataWidth;
-		const maxTextEl = SVG.create("text", svg.key, null, {
+		let maxTextEl = SVG.create("text", svg.key, null, {
 			"x": x,
 			"y": keyHeight - yOffset - height * 0.35,
 			"dominant-baseline": "middle",
@@ -733,7 +733,7 @@ function HeatMap(container, options) {
 		});
 
 		x -= innerPadding;
-		const minTextEl = SVG.create("text", svg.key, null, {
+		let minTextEl = SVG.create("text", svg.key, null, {
 			"x": x,
 			"y": keyHeight - yOffset - height * 0.35,
 			"dominant-baseline": "middle",
@@ -758,13 +758,13 @@ function HeatMap(container, options) {
 			"fill": dataBackground
 		});
 
-		const realRowCount = rowCount + (aggregateRow ? 1 : 0);
-		const cellValues = [];
+		let realRowCount = rowCount + (aggregateRow ? 1 : 0);
+		let cellValues = [];
 
 		for (let seriesIndex = 0; seriesIndex < seriesList.length; seriesIndex++) {
 			let series = seriesList[seriesIndex];
 			if (series._values) {
-				const paintedTimes = new Set();
+				let paintedTimes = new Set();
 				for (let value of series._values) {
 					// Align arbitrary times with the column grid
 					let valueTime;
@@ -805,7 +805,7 @@ function HeatMap(container, options) {
 						let cell = addColorCell(rowIndex, columnIndex, valueValue, format);
 						if (!showValues) {
 							// TODO: Poor man's cursor text, has to be replaced with something better
-							const title = SVG.create("title", cell);
+							let title = SVG.create("title", cell);
 							title.textContent = valueTime.toLocaleString() + "\n" + GraphicTools.formatNumber(valueValue, -6, 4);
 						}
 					}
@@ -862,10 +862,10 @@ function HeatMap(container, options) {
 		}
 
 		function addColorCell(rowIndex, columnIndex, value, format) {
-			const x0 = xGridArray[columnIndex];
-			const x1 = xGridArray[columnIndex + 1] - hGap;
-			const y0 = yGridArray[rowIndex];
-			const y1 = yGridArray[rowIndex + 1] - gap;
+			let x0 = xGridArray[columnIndex];
+			let x1 = xGridArray[columnIndex + 1] - hGap;
+			let y0 = yGridArray[rowIndex];
+			let y1 = yGridArray[rowIndex + 1] - gap;
 			let rect = SVG.create("rect", svg.data, null, {
 				"x": x0,
 				"y": y0,
@@ -880,10 +880,10 @@ function HeatMap(container, options) {
 		function addValueText(rowIndex, columnIndex, value, decimals, color, fontWeight, format) {
 			let rect;
 			if (format) {
-				const x0 = xGridArray[columnIndex];
-				const x1 = xGridArray[columnIndex + 1] - hGap;
-				const y0 = yGridArray[rowIndex];
-				const y1 = yGridArray[rowIndex + 1] - gap;
+				let x0 = xGridArray[columnIndex];
+				let x1 = xGridArray[columnIndex + 1] - hGap;
+				let y0 = yGridArray[rowIndex];
+				let y1 = yGridArray[rowIndex + 1] - gap;
 				rect = SVG.create("rect", svg.data, null, {
 					"x": x0,
 					"y": y0,
@@ -898,10 +898,10 @@ function HeatMap(container, options) {
 					color = format.color;
 			}
 
-			const valueText = GraphicTools.formatNumber(value, decimals);
-			const x = (xGridArray[columnIndex] + xGridArray[columnIndex + 1] - hGap) / 2;
-			const y = Math.ceil((rowIndex + 0.5) / realRowCount * (dataHeight + gap) - gap / 2);   // ceil: Prefer position further down
-			const text = SVG.create("text", svg.data, null, {
+			let valueText = GraphicTools.formatNumber(value, decimals);
+			let x = (xGridArray[columnIndex] + xGridArray[columnIndex + 1] - hGap) / 2;
+			let y = Math.ceil((rowIndex + 0.5) / realRowCount * (dataHeight + gap) - gap / 2);   // ceil: Prefer position further down
+			let text = SVG.create("text", svg.data, null, {
 				"x": x,
 				"y": y,
 				"dominant-baseline": "middle",
@@ -934,7 +934,7 @@ function HeatMap(container, options) {
 		}
 
 		for (let r = 0; r < yGridArray.length; r++) {
-			const y = yGridArray[r] + gap / 2;
+			let y = yGridArray[r] + gap / 2;
 			let parent = svg.grid;
 			let color = gridColor;
 			if (aggregateRow && r === rowCount) {
@@ -950,7 +950,7 @@ function HeatMap(container, options) {
 			});
 		}
 		for (let c = 0; c < xGridArray.length; c++) {
-			const x = xGridArray[c] + hGap / 2;
+			let x = xGridArray[c] + hGap / 2;
 			let parent = svg.grid;
 			let color = gridColor;
 			if (aggregateColumn && c === columnCount) {

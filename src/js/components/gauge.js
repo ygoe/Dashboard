@@ -162,10 +162,10 @@ function Gauge(container, options, value) {
 		}
 
 		// Measure the used area, scale the drawing to fill the container and move it to its center
-		const measure = SVG.create("g", svg.svg, null, {
+		let measure = SVG.create("g", svg.svg, null, {
 			"transform": "translate(" + padding + " " + padding + ")"
 		});
-		const largeArc = arcDegrees > 180 ? 1 : 0;
+		let largeArc = arcDegrees > 180 ? 1 : 0;
 		let startValue = minValue;
 		let endValue = maxValue;
 		if (reverse) {
@@ -196,19 +196,19 @@ function Gauge(container, options, value) {
 			"stroke": "none",
 			"fill": "red"
 		});
-		const bbox = measure.getBBox();
+		let bbox = measure.getBBox();
 		measure.remove();
-		const scaleX = innerWidth / bbox.width;
-		const scaleY = innerHeight / bbox.height;
-		const scale = bbox.width > 0 && bbox.height > 0 ? Math.min(scaleX, scaleY) : 1;
+		let scaleX = innerWidth / bbox.width;
+		let scaleY = innerHeight / bbox.height;
+		let scale = bbox.width > 0 && bbox.height > 0 ? Math.min(scaleX, scaleY) : 1;
 		radius *= scale;
 		radius -= 1;   // consider scale stroke width
 		centerX = ((centerX - (bbox.x + bbox.width / 2)) * scale + centerX);
 		centerY = ((centerY - (bbox.y + bbox.height / 2)) * scale + centerY);
 
-		const base1024 = unit === "B" || unit === "KiB" || unit === "MiB" || unit === "GiB" || unit === "TiB";
-		const arcLength = 2 * radius * Math.PI / 360 * arcDegrees;
-		const availSpace = arcLength;
+		let base1024 = unit === "B" || unit === "KiB" || unit === "MiB" || unit === "GiB" || unit === "TiB";
+		let arcLength = 2 * radius * Math.PI / 360 * arcDegrees;
+		let availSpace = arcLength;
 
 		let data = { stops, minValue, maxValue, availSpace, fontSize, unit, base1024, fixUnit, circleMode: arcDegrees >= 360, logBase };
 		if (logBase >= 2) {
@@ -226,7 +226,7 @@ function Gauge(container, options, value) {
 			"transform": "translate(" + padding + " " + padding + ")"
 		});
 
-		const largeArc = arcDegrees > 180 ? 1 : 0;
+		let largeArc = arcDegrees > 180 ? 1 : 0;
 		let startValue = minValue;
 		let endValue = maxValue;
 		if (reverse) {
@@ -261,13 +261,13 @@ function Gauge(container, options, value) {
 
 		// Always keep the unit text at the top for full-circle views which can be rotated freely
 		// without any further consequences
-		const arcCenterBackup = arcCenter;
+		let arcCenterBackup = arcCenter;
 		if (arcDegrees >= 360)
 			arcCenter = 0;
-		const unitPoint = getArcPoint(0.5, radius * 0.3, true)
-		const unitFontSize = Math.min(radius / (hideLabels ? 2.5 : 3), fontSize);
+		let unitPoint = getArcPoint(0.5, radius * 0.3, true)
+		let unitFontSize = Math.min(radius / (hideLabels ? 2.5 : 3), fontSize);
 		arcCenter = arcCenterBackup;
-		const unitText = SVG.create("text", svg.scale, null, {
+		let unitText = SVG.create("text", svg.scale, null, {
 			"x": unitPoint[0],
 			"y": unitPoint[1],
 			"dominant-baseline": "middle",
@@ -291,17 +291,17 @@ function Gauge(container, options, value) {
 						if (rangeMin <= rangeMax &&
 							rangeMin < maxValue && rangeMax > minValue) {
 							// For logarithmic view: process rangeMax and rangeMin like in getValueRad()
-							const rmax = pow(logBase >= 2 ? (log(rangeMax) - log(minValue)) : rangeMax - minValue);
-							const rmin = pow(logBase >= 2 ? (log(rangeMin) - log(minValue)) : rangeMin - minValue);
-							const total = pow(logBase >= 2 ? log(maxValue) - log(minValue) : maxValue - minValue);
-							const rangeArcDegrees = (rmax - rmin) / total * arcDegrees;
-							const rangeLargeArc = rangeArcDegrees > 180 ? 1 : 0;
+							let rmax = pow(logBase >= 2 ? (log(rangeMax) - log(minValue)) : rangeMax - minValue);
+							let rmin = pow(logBase >= 2 ? (log(rangeMin) - log(minValue)) : rangeMin - minValue);
+							let total = pow(logBase >= 2 ? log(maxValue) - log(minValue) : maxValue - minValue);
+							let rangeArcDegrees = (rmax - rmin) / total * arcDegrees;
+							let rangeLargeArc = rangeArcDegrees > 180 ? 1 : 0;
 							// If the marker spans 360°, its start and end point are identical and
 							// the arc line will take the shortcut and draw nothing at all.
 							// To prevent that, make the range unnoticeably shorter.
 							if (rangeArcDegrees === 360)
 								rangeMax -= (rangeMax - rangeMin) * 0.001;
-							const sweep = reverse ? 1 : 0;
+							let sweep = reverse ? 1 : 0;
 							let rangeInnerRadius = radius * 0.85;
 							if (hideLabels)
 								rangeInnerRadius -= radius * 0.1;
@@ -343,21 +343,21 @@ function Gauge(container, options, value) {
 		}
 
 		// Stop lines with labels
-		const stopStrokeColor = selectColor("black;white");
+		let stopStrokeColor = selectColor("black;white");
 		for (let i = 0; i < stops.length; i++) {
-			const stop = stops[i];
-			const stopValue = stop[0];
-			const hasLabel = stop.length >= 2 && stop[1];
+			let stop = stops[i];
+			let stopValue = stop[0];
+			let hasLabel = stop.length >= 2 && stop[1];
 
 			let currentRangeMarker = allMarkers?.find(m => m.type === "point" && m.min <= stopValue && m.max >= stopValue);
 			let currentStopColor = currentRangeMarker ? selectColor(currentRangeMarker.color) : stopStrokeColor;
 
 			if (!allMarkers || allMarkers.filter(m => m.type === "point" && m.min === stopValue && m.max === undefined).length === 0) {
-				const outerPoint = getArcPoint(stopValue, radius + 0.55);   // Add a bit less than half the scale arc stroke width
+				let outerPoint = getArcPoint(stopValue, radius + 0.55);   // Add a bit less than half the scale arc stroke width
 				let innerRadius = (hasLabel ? 0.85 : 0.9);
 				if (hideLabels)
 					innerRadius -= 0.1;
-				const innerPoint = getArcPoint(stopValue, radius * innerRadius);
+				let innerPoint = getArcPoint(stopValue, radius * innerRadius);
 				SVG.create("line", svg.scale, null, {
 					"x1": outerPoint[0],
 					"y1": outerPoint[1],
@@ -369,12 +369,12 @@ function Gauge(container, options, value) {
 			}
 
 			if (hasLabel && !hideLabels) {
-				const scaleFontSize = fontSize * 0.8;
-				const textWidth = GraphicTools.getTextWidth(stop[1], scaleFontSize, fontFamily);
-				const labelPoint = getArcPoint(stopValue, radius * 0.78 - scaleFontSize * 0.5);
-				const dx = -Math.cos(getValueRad(stopValue)) * (textWidth / 2 - scaleFontSize / 2);
-				const dy = scaleFontSize / 10;   // fixed compensation based on dominant-baseline=middle
-				const labelText = SVG.create("text", svg.scale, null, {
+				let scaleFontSize = fontSize * 0.8;
+				let textWidth = GraphicTools.getTextWidth(stop[1], scaleFontSize, fontFamily);
+				let labelPoint = getArcPoint(stopValue, radius * 0.78 - scaleFontSize * 0.5);
+				let dx = -Math.cos(getValueRad(stopValue)) * (textWidth / 2 - scaleFontSize / 2);
+				let dy = scaleFontSize / 10;   // fixed compensation based on dominant-baseline=middle
+				let labelText = SVG.create("text", svg.scale, null, {
 					"x": labelPoint[0],
 					"y": labelPoint[1],
 					"dx": dx,
@@ -396,11 +396,11 @@ function Gauge(container, options, value) {
 					case "point":
 						if (marker.max === undefined &&   // Only single-point markers (no additional stop lines for spans)
 							marker.min >= minValue && marker.min <= maxValue) {
-							const outerPoint = getArcPoint(marker.min, radius - 0.55);   // Subtract a bit less than half the scale arc stroke width
+							let outerPoint = getArcPoint(marker.min, radius - 0.55);   // Subtract a bit less than half the scale arc stroke width
 							let innerRadius = 0.85;
 							if (hideLabels)
 								innerRadius -= 0.1;
-							const innerPoint = getArcPoint(marker.min, radius * innerRadius);
+							let innerPoint = getArcPoint(marker.min, radius * innerRadius);
 							SVG.create("line", svg.scale, null, {
 								"x1": outerPoint[0],
 								"y1": outerPoint[1],
@@ -414,10 +414,10 @@ function Gauge(container, options, value) {
 						break;
 					case "triangle":
 						if (marker.min >= minValue && marker.min <= maxValue) {
-							const outerPoint = getArcPoint(marker.min, radius * 1.08);
-							const innerPoint = getArcPoint(marker.min, radius * 0.9);
-							const outerCorner1 = moveLine(outerPoint, innerPoint, -90, radius * 0.09);
-							const outerCorner2 = moveLine(outerPoint, innerPoint, 90, radius * 0.09);
+							let outerPoint = getArcPoint(marker.min, radius * 1.08);
+							let innerPoint = getArcPoint(marker.min, radius * 0.9);
+							let outerCorner1 = moveLine(outerPoint, innerPoint, -90, radius * 0.09);
+							let outerCorner2 = moveLine(outerPoint, innerPoint, 90, radius * 0.09);
 							SVG.create("path", svg.scale, null, {
 								"d": "M " + pointToData(outerCorner1) +
 									" L " + pointToData(outerCorner2) +
@@ -475,7 +475,7 @@ function Gauge(container, options, value) {
 			return;
 		}
 
-		const range = maxValue - minValue;
+		let range = maxValue - minValue;
 		if (arcDegrees >= 360 && value - currentValue > range / 2) {
 			// Take the shortcut from low end across border to high end
 			movePointerAnimation = GraphicTools.animate(currentValue, value - range, v => { currentValue = v >= minValue ? v : v + range; updatePointer(); });
@@ -519,13 +519,13 @@ function Gauge(container, options, value) {
 				relExceed = relExceed / (1 + relExceed);
 			}
 
-			const bend = relExceed * maxBendDegrees * (reverse ? -1 : 1);
-			const bentPointerLength = pointerLength - Math.abs(bend) / maxBendShortening;
-			const innerPoint = [centerX, centerY];
-			const outerPoint = getArcPoint(minValue, bentPointerLength * radius);
-			const c1 = moveLine(innerPoint, outerPoint, bend, 0.25 * radius);
-			const c2 = moveLine(outerPoint, innerPoint, -bend, 0.25 * radius);
-			const ext = moveLine(innerPoint, outerPoint, bend, -pointerExtension * radius);
+			let bend = relExceed * maxBendDegrees * (reverse ? -1 : 1);
+			let bentPointerLength = pointerLength - Math.abs(bend) / maxBendShortening;
+			let innerPoint = [centerX, centerY];
+			let outerPoint = getArcPoint(minValue, bentPointerLength * radius);
+			let c1 = moveLine(innerPoint, outerPoint, bend, 0.25 * radius);
+			let c2 = moveLine(outerPoint, innerPoint, -bend, 0.25 * radius);
+			let ext = moveLine(innerPoint, outerPoint, bend, -pointerExtension * radius);
 			SVG.setAttribute(pointer, "d",
 				"M " + pointToData(ext) +
 				" L " + pointToData(innerPoint) +
@@ -540,13 +540,13 @@ function Gauge(container, options, value) {
 			// Bending starts linear but gets slower towards its maximum allowed value, never reaching it
 			relExceed = relExceed / (1 + relExceed);
 
-			const bend = relExceed * maxBendDegrees * (reverse ? -1 : 1);
-			const bentPointerLength = pointerLength - Math.abs(bend) / maxBendShortening;
-			const innerPoint = [centerX, centerY];
-			const outerPoint = getArcPoint(maxValue, bentPointerLength * radius);
-			const c1 = moveLine(innerPoint, outerPoint, -bend, 0.25 * radius);
-			const c2 = moveLine(outerPoint, innerPoint, bend, 0.25 * radius);
-			const ext = moveLine(innerPoint, outerPoint, -bend, -pointerExtension * radius);
+			let bend = relExceed * maxBendDegrees * (reverse ? -1 : 1);
+			let bentPointerLength = pointerLength - Math.abs(bend) / maxBendShortening;
+			let innerPoint = [centerX, centerY];
+			let outerPoint = getArcPoint(maxValue, bentPointerLength * radius);
+			let c1 = moveLine(innerPoint, outerPoint, -bend, 0.25 * radius);
+			let c2 = moveLine(outerPoint, innerPoint, bend, 0.25 * radius);
+			let ext = moveLine(innerPoint, outerPoint, -bend, -pointerExtension * radius);
 			SVG.setAttribute(pointer, "d",
 				"M " + pointToData(ext) +
 				" L " + pointToData(innerPoint) +
@@ -554,8 +554,8 @@ function Gauge(container, options, value) {
 			//SVG.setAttribute(pointer, "opacity", 1 - relExceed * 0.7);
 		}
 		else {
-			const innerPoint = getArcPoint(currentValue, -pointerExtension * radius);
-			const outerPoint = getArcPoint(currentValue, pointerLength * radius);
+			let innerPoint = getArcPoint(currentValue, -pointerExtension * radius);
+			let outerPoint = getArcPoint(currentValue, pointerLength * radius);
 			SVG.setAttribute(pointer, "d",
 				"M " + pointToData(innerPoint) +
 				" L " + pointToData(outerPoint));
@@ -598,12 +598,12 @@ function Gauge(container, options, value) {
 		// Convert from clock angles to function angles (for sine/cosine)
 		degrees = -degrees + 90;
 		// Convert degrees to radians
-		const rad = degrees / 180 * Math.PI;
+		let rad = degrees / 180 * Math.PI;
 		return rad;
 	}
 
 	function getArcPoint(value, radius, inScaleRatio) {
-		const rad = getValueRad(value, inScaleRatio);
+		let rad = getValueRad(value, inScaleRatio);
 		return [
 			Math.round((centerX + Math.cos(rad) * radius) * 1000) / 1000,
 			Math.round((centerY - Math.sin(rad) * radius) * 1000) / 1000
@@ -612,12 +612,12 @@ function Gauge(container, options, value) {
 
 	function moveLine(start, end, angle, length) {
 		// Compute angle of line (from start to end), in rad
-		const dx = end[0] - start[0];
-		const dy = end[1] - start[1];
-		const lineAngle = -Math.atan2(dy, dx);
+		let dx = end[0] - start[0];
+		let dy = end[1] - start[1];
+		let lineAngle = -Math.atan2(dy, dx);
 
 		// Compute another point from start in the specified direction and length
-		const rad = lineAngle + angle / 180 * Math.PI;
+		let rad = lineAngle + angle / 180 * Math.PI;
 		return [
 			start[0] + Math.cos(rad) * length,
 			start[1] - Math.sin(rad) * length

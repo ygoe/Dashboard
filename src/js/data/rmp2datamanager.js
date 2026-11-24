@@ -169,14 +169,14 @@ function Rmp2DataManager(dashboard) {
 		resumeHandlers.length = 0;
 
 		// Query data sources from all items
-		const desiredObservations = new Map();
-		const activeDataSources = new Set();
-		const currentTimeOverride = dashboard.getCurrentTimeOverride();
+		let desiredObservations = new Map();
+		let activeDataSources = new Set();
+		let currentTimeOverride = dashboard.getCurrentTimeOverride();
 		for (let itemInfo of dashboard.getVisibleContentItems()) {
-			const plugin = dashboard.getPlugin(itemInfo.item.type);
+			let plugin = dashboard.getPlugin(itemInfo.item.type);
 			if (!plugin || typeof plugin.getDataSources !== "function")
 				continue;
-			const dataSources = plugin.getDataSources(itemInfo.item);
+			let dataSources = plugin.getDataSources(itemInfo.item);
 			if (dataSources) {
 				if (debugLog) console.debug("data sources for item:", itemInfo);
 				for (let source of dataSources) {
@@ -206,8 +206,8 @@ function Rmp2DataManager(dashboard) {
 					}
 					source._optimalTopic = topic;
 					if (debugLog) console.debug("- topic:", topic, "timeRange:", timeRange ? logFormatTime(timeRange) : undefined);
-					const startTime = timeRange ? timeRange[0] : undefined;
-					const endTime = timeRange ? timeRange[1] : undefined;
+					let startTime = timeRange ? timeRange[0] : undefined;
+					let endTime = timeRange ? timeRange[1] : undefined;
 					let observation = desiredObservations.get(topic);
 					if (!observation) {
 						// Add new topic observation
@@ -271,12 +271,12 @@ function Rmp2DataManager(dashboard) {
 					// Pause and resume handlers
 					if (source.useValueArray) {
 						pauseHandlers.push(() => {
-							const dataObject = source.getDataObject();
+							let dataObject = source.getDataObject();
 							dataObject._shadowValues = dataObject._values;
 							dataObject._values = getArrayCopy(dataObject._values);
 						});
 						resumeHandlers.push(() => {
-							const dataObject = source.getDataObject();
+							let dataObject = source.getDataObject();
 							if (dataObject._shadowValues) {
 								dataObject._values = dataObject._shadowValues;
 								delete dataObject._shadowValues;
@@ -286,12 +286,12 @@ function Rmp2DataManager(dashboard) {
 					}
 					else {
 						pauseHandlers.push(() => {
-							const dataObject = source.getDataObject();
+							let dataObject = source.getDataObject();
 							dataObject._shadowValue = dataObject._value;
 							dataObject._shadowValueObject = dataObject._valueObject;
 						});
 						resumeHandlers.push(() => {
-							const dataObject = source.getDataObject();
+							let dataObject = source.getDataObject();
 							dataObject._value = dataObject._shadowValue;
 							dataObject._valueObject = dataObject._shadowValueObject;
 							delete dataObject._shadowValue;
@@ -310,12 +310,12 @@ function Rmp2DataManager(dashboard) {
 
 		// Apply observation changes
 		// Find new observations
-		const now = dashboard.getCurrentTime();
+		let now = dashboard.getCurrentTime();
 		let unchangedTopics = [];
 		let observePromises = [];
 		try {
 			for (let topic of desiredObservations.keys()) {
-				const observation = desiredObservations.get(topic);
+				let observation = desiredObservations.get(topic);
 				let topicEntry = topicData.get(topic);
 				// Ignore the endTime if it's in the last minute or future, it'll probably stay
 				// up-to-date and we don't want to have a gap in the fetched data if the local
@@ -361,7 +361,7 @@ function Rmp2DataManager(dashboard) {
 						else if (observation.startTime < topicEntry.loadedTime[0]) {
 							// The new observation start time is before the currently loaded data
 							// Extend time range and fetch extra data from server
-							const oldLoadedStart = topicEntry.loadedTime[0];
+							let oldLoadedStart = topicEntry.loadedTime[0];
 							prune(topic);
 							topicEntry.loadedTime[0] = observation.startTime;
 							if (debugLog) console.debug("Topic", topic, "new observation start time is before currently loaded data:", logFormatTime(oldLoadedStart), "New loadedTime:", logFormatTime(topicEntry.loadedTime));
@@ -417,7 +417,7 @@ function Rmp2DataManager(dashboard) {
 		// Find removed data sources
 		let unobservePromises = [];
 		for (let topic of topicData.keys()) {
-			const topicEntry = topicData.get(topic);
+			let topicEntry = topicData.get(topic);
 			for (let i = 0; i < topicEntry.dataSources.length; i++) {
 				if (!activeDataSources.has(topicEntry.dataSources[i]) ||
 					topicEntry.dataSources[i]._optimalTopic !== topic) {
@@ -626,7 +626,7 @@ function Rmp2DataManager(dashboard) {
 	}
 
 	function handleTopic(topic, postItems, isInit) {
-		const topicEntry = topicData.get(topic);
+		let topicEntry = topicData.get(topic);
 		let changed = false;
 		let updatedTimes;
 
@@ -645,7 +645,7 @@ function Rmp2DataManager(dashboard) {
 				if (topicEntry.values.length > 1)
 					topicEntry.values.length = 1;
 				// Get rid of an existing value that is from the future (of the set current time)
-				const currentTimeOverride = dashboard.getCurrentTimeOverride();
+				let currentTimeOverride = dashboard.getCurrentTimeOverride();
 				if (currentTimeOverride && topicEntry.values.length === 1 && topicEntry.values[0].time > currentTimeOverride) {
 					topicEntry.values.length = 0;
 					changed = true;
@@ -716,10 +716,10 @@ function Rmp2DataManager(dashboard) {
 	}
 
 	function updateDataSources(topic, updatedTimes) {
-		const topicEntry = topicData.get(topic);
-		const dataValuesKey = isPaused ? "_shadowValues" : "_values";
-		const dataValueKey = isPaused ? "_shadowValue" : "_value";
-		const dataValueObjectKey = isPaused ? "_shadowValueObject" : "_valueObject";
+		let topicEntry = topicData.get(topic);
+		let dataValuesKey = isPaused ? "_shadowValues" : "_values";
+		let dataValueKey = isPaused ? "_shadowValue" : "_value";
+		let dataValueObjectKey = isPaused ? "_shadowValueObject" : "_valueObject";
 
 		//if (debugLog) console.debug("topic:", topic, "topicEntry.dataSources:", topicEntry.dataSources);
 		topicEntry.dataSources.forEach(source => {
@@ -728,7 +728,7 @@ function Rmp2DataManager(dashboard) {
 			}
 			else {
 				let pi;
-				const currentTimeOverride = dashboard.getCurrentTimeOverride();
+				let currentTimeOverride = dashboard.getCurrentTimeOverride();
 				if (topicEntry.values) {
 					if (currentTimeOverride) {
 						// Find the last item from the local data that is at or before currentTimeOverride
@@ -776,7 +776,7 @@ function Rmp2DataManager(dashboard) {
 		if (isPaused) return;
 		isPaused = true;
 
-		const pauseTime = dashboard.getCurrentTime();
+		let pauseTime = dashboard.getCurrentTime();
 		pauseHandlers.forEach(h => h(pauseTime));
 	}
 
@@ -793,7 +793,7 @@ function Rmp2DataManager(dashboard) {
 
 	function integratePostItems(values, postItems) {
 		for (let pi of postItems) {
-			const count = values.length;
+			let count = values.length;
 			if (count === 0 || values[count - 1].time.getTime() <= pi.time.getTime()) {
 				// Append/update latest item
 				if (count > 0 && values[count - 1].time.getTime() === pi.time.getTime()) {
@@ -858,14 +858,14 @@ function Rmp2DataManager(dashboard) {
 		for (let topic of topicData.keys()) {
 			if (onlyTopic && topic !== onlyTopic) continue;
 
-			const topicEntry = topicData.get(topic);
-			const sourcesRange = getTopicSourcesTimeRange(topic);
-			const loadedTime = topicEntry.loadedTime;
+			let topicEntry = topicData.get(topic);
+			let sourcesRange = getTopicSourcesTimeRange(topic);
+			let loadedTime = topicEntry.loadedTime;
 			if (logTopic && topic === logTopic || logTopic === "*")
 				console.log("Pruning topic", topic, "from", loadedTime ? logFormatTime(loadedTime) : undefined, "to", logFormatTime(sourcesRange), "+", sourcesRange[2] + "/" + sourcesRange[3]);
 			if (loadedTime && loadedTime[0] && (loadedTime[0] < sourcesRange[0] || !sourcesRange[0] || loadedTime[1] > sourcesRange[1])) {
 				// The loaded time somehow exceeds the data sources' time range
-				const values = topicEntry.values;
+				let values = topicEntry.values;
 				if (values) {
 					// Delete values from the beginning that are older than what's needed
 					let i = 0;
@@ -936,7 +936,7 @@ function Rmp2DataManager(dashboard) {
 		let startTime, endTime, startCount = 0, endCount = 0;
 		for (let source of topicData.get(topic).dataSources) {
 			if (source.getTimeRange) {
-				const range = source.getTimeRange();
+				let range = source.getTimeRange();
 				if (range[0] && (!startTime || range[0] < startTime))
 					startTime = range[0];
 				if (range[1] && (!endTime || range[1] > endTime))
@@ -961,7 +961,7 @@ function Rmp2DataManager(dashboard) {
 	function convertNumeric(item, key) {
 		if (typeof item[key] === "string" &&
 			item[key].match(/^\s*-?[0-9]*(?:\.[0-9]+)?\s*$/)) {
-			const num = Number(item[key]);
+			let num = Number(item[key]);
 			if (!isNaN(num))
 				item[key] = num;
 		}
@@ -984,7 +984,7 @@ function Rmp2DataManager(dashboard) {
 			if (entry[0] === arr)
 				return entry[1];
 		}
-		const copy = arr.concat();
+		let copy = arr.concat();
 		arrayCopies.push([arr, copy]);
 		return copy;
 	}
@@ -1019,7 +1019,7 @@ function Rmp2DataManager(dashboard) {
 
 	function restoreSystemTimeOffset() {
 		try {
-			const offset = parseInt(localStorage.getItem(storageKeySystemTimeOffset));
+			let offset = parseInt(localStorage.getItem(storageKeySystemTimeOffset));
 			if (!isNaN(offset)) {
 				if (debugLog) console.debug("Cached system time offset:", offset, "ms");
 				dashboard.setSystemTimeOffset(offset);

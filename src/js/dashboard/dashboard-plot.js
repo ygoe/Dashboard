@@ -22,11 +22,11 @@ let plotDashboardPlugin = {
 
 		let title, plot, plotOptions;
 
-		const applySourceIdResolver = resolver =>
+		let applySourceIdResolver = resolver =>
 			plot.setSourceIdResolver(resolver ? (sourceId, series) => resolver(sourceId, series, item) : undefined);
 
-		const createItem = () => {
-			const background = dashboard.setItemBackground(container, item, options);
+		let createItem = () => {
+			let background = dashboard.setItemBackground(container, item, options);
 			title = dashboard.addTitle(container, item, options);
 
 			plotOptions = Object.assign({}, item.options);
@@ -50,7 +50,7 @@ let plotDashboardPlugin = {
 
 		item._setOptions = newOptions => {
 			options = newOptions;
-			const background = dashboard.setItemBackground(container, item, options);
+			let background = dashboard.setItemBackground(container, item, options);
 			if (plotOptions.padding === undefined)
 				plotOptions.padding = background ? 6 : 0;
 			plotOptions.currentTimeOverride = options.currentTimeOverride;
@@ -61,8 +61,8 @@ let plotDashboardPlugin = {
 
 		item._resize = () => {
 			dashboard.updateTitle(title, item, options);
-			const newWidth = container.offsetWidth;
-			const newHeight = container.offsetHeight - title.offsetHeight;
+			let newWidth = container.offsetWidth;
+			let newHeight = container.offsetHeight - title.offsetHeight;
 			if (!dashboard.fontsLoaded() || newWidth !== plotOptions.width || newHeight !== plotOptions.height) {
 				plotOptions.width = newWidth;
 				plotOptions.height = newHeight;
@@ -79,7 +79,7 @@ let plotDashboardPlugin = {
 		//   - false: full series update is due
 		//   - Set: times in this series to update
 		plot.dashboardUpdatedTimes = null;
-		const doRedraw = () => {
+		let doRedraw = () => {
 			plot.dashboardLastRedrawTime = Date.now();
 			plot.redraw(plot.dashboardUpdatedTimes || undefined);
 			plot.dashboardUpdatedTimes = null;
@@ -157,7 +157,7 @@ let plotDashboardPlugin = {
 
 	// Gets the configured data sources for the item.
 	getDataSources: item => {
-		const dataSources = [];
+		let dataSources = [];
 		if (!item.hidden && item.options && item.options.seriesList && item._plot) {
 			for (let series of item.options.seriesList) {
 				if (series.sourceId) {
@@ -173,7 +173,7 @@ let plotDashboardPlugin = {
 								// Use unaligned end time to stay near the current time, which is
 								// required to set the data subscription to open-end
 								if (series.timeOffset) {
-									const ti = new TimeInterval(item.options.timeSpanSeconds || 3600);
+									let ti = new TimeInterval(item.options.timeSpanSeconds || 3600);
 									startTime = ti.getOffsetUnaligned(startTime, -series.timeOffset, true);
 									endTime = ti.getOffsetUnaligned(endTime, -series.timeOffset, true);
 								}

@@ -258,7 +258,7 @@ function Plot(container, options) {
 		if (!fontFamily)
 			fontFamily = getComputedStyle(document.body)["font-family"];
 		fontSize = (fontSize || 1) * +getComputedStyle(document.body)["font-size"].replace("px", "");
-		const timeSpanChanged =
+		let timeSpanChanged =
 			options.timeSpanSeconds !== timeSpanSeconds ||
 			!!options.alignTimeSpan !== alignTimeSpan ||
 			options.currentTimeOverride !== currentTimeOverride;   // mostly true if any Date is set
@@ -348,7 +348,7 @@ function Plot(container, options) {
 	// Returns the last known pointer position relative to the top left corner of the data area, in
 	// plot coordinates, or undefined if the pointer is not over the plot.
 	function getPointerPlotPoint() {
-		const point = GraphicTools.getElementPointerPosition(svg.svg);
+		let point = GraphicTools.getElementPointerPosition(svg.svg);
 		if (!point)
 			return;
 		return [
@@ -362,9 +362,9 @@ function Plot(container, options) {
 		if (hideLabels)
 			return;
 		// Convert into the coordinates of the labels group (see drawLabels)
-		const x = point[0] - labelHPadding;
-		const y = point[1] + headerHeight;
-		for (const [series, pos] of seriesLabelPositions) {
+		let x = point[0] - labelHPadding;
+		let y = point[1] + headerHeight;
+		for (let [series, pos] of seriesLabelPositions) {
 			if (x >= pos.hoverX && x < pos.hoverX + pos.hoverWidth &&
 				y >= pos.hoverY && y < pos.hoverY + pos.hoverHeight)
 				return series;
@@ -388,11 +388,11 @@ function Plot(container, options) {
 	// Called on every draw because the drawn elements the pointer is over are replaced there, and
 	// whenever the pointer or the plot itself has moved.
 	function updatePointerState() {
-		const point = getPointerPlotPoint();
+		let point = getPointerPlotPoint();
 
 		if (!hideCursor) {
 			if (point && point[0] >= 0 && point[0] < dataWidth && point[1] >= 0) {
-				const [x, y] = point;
+				let [x, y] = point;
 				// For touch input, only show the cursor after some horizontal movement. Vertical
 				// movement for page scrolling should not activate the cursor, it would be
 				// deactivated shortly afterwards anyway as the page scrolling starts.
@@ -569,9 +569,9 @@ function Plot(container, options) {
 			recreateSvg();
 
 			// Add button
-			const addButtonWidth = Math.min(100, Math.trunc(width / 2));
+			let addButtonWidth = Math.min(100, Math.trunc(width / 2));
 			const addButtonHeight = 50;
-			const addButton = SVG.create("rect", svg.svg, null, {
+			let addButton = SVG.create("rect", svg.svg, null, {
 				"x": Math.trunc(width / 2) - addButtonWidth / 2 - 0.5,
 				"y": Math.trunc(height / 2) - addButtonHeight / 2 - 0.5,
 				"width": addButtonWidth,
@@ -584,7 +584,7 @@ function Plot(container, options) {
 			addButton.addEventListener("click", e => addSeriesCallback && addSeriesCallback());
 			addButton.addEventListener("mouseover", e => SVG.setAttribute(addButton, "opacity", 0.67));
 			addButton.addEventListener("mouseout", e => SVG.setAttribute(addButton, "opacity", 0.33));
-			const addButtonText = SVG.create("text", svg.svg, null, {
+			let addButtonText = SVG.create("text", svg.svg, null, {
 				"x": Math.trunc(width / 2) - 0.5,
 				"y": Math.trunc(height / 2) + fontSize * 0.33,
 				"dominant-baseline": "middle",
@@ -671,9 +671,9 @@ function Plot(container, options) {
 		clearTimeout(updateTimeout);
 		updateTimeAnimation && updateTimeAnimation.cancel();
 
-		const haveStepLine = seriesList.some(s => !s.hidden && !s.bar && !s.inAxis && s.lineType === "step");
-		const now = currentTimeOverride ? currentTimeOverride : new Date(Date.now() - systemTimeOffset);
-		const useTimer = !currentTimeOverride ||
+		let haveStepLine = seriesList.some(s => !s.hidden && !s.bar && !s.inAxis && s.lineType === "step");
+		let now = currentTimeOverride ? currentTimeOverride : new Date(Date.now() - systemTimeOffset);
+		let useTimer = !currentTimeOverride ||
 			currentTimeOverride > new Date() && haveStepLine;
 
 		// Use month interval if all visible series have an interval of full months
@@ -695,7 +695,7 @@ function Plot(container, options) {
 		//console.log("set maxTimeUnaligned =", maxTimeUnaligned, container);
 
 		// Remember the shortest interval of all visible bar series
-		const visibleBarSeriesIntervals = seriesList.filter(s => !s.hidden && s.bar && !s.inAxis && s.interval > 0).map(s => s.interval);
+		let visibleBarSeriesIntervals = seriesList.filter(s => !s.hidden && s.bar && !s.inAxis && s.interval > 0).map(s => s.interval);
 		//console.log("visibleBarSeriesIntervals:", visibleBarSeriesIntervals, seriesList);
 		if (visibleBarSeriesIntervals.length > 0)
 			barInterval = Math.min(...visibleBarSeriesIntervals);
@@ -713,7 +713,7 @@ function Plot(container, options) {
 			}
 			else if (timeSpanMonths === 1 && seriesList.filter(s => !s.hidden && s.timeOffset).length > 0) {
 				// Set maxTime after the virtual 31st of the current month to keep data of previous (longer) months visible
-				const currentMonthDays = daysInMonth(nextTime.getFullYear(), nextTime.getMonth() - 1);
+				let currentMonthDays = daysInMonth(nextTime.getFullYear(), nextTime.getMonth() - 1);
 				newMaxTime = new Date(nextTime.getFullYear(), nextTime.getMonth(), nextTime.getDate() + (31 - currentMonthDays));
 				extraMaxTimeSeconds = (newMaxTime.getTime() - nextTime.getTime()) / 1000;
 			}
@@ -759,7 +759,7 @@ function Plot(container, options) {
 				let myNextTime = nextTime;
 				if (alignTimeSpan && timeSpanMonths === 1 && seriesList.filter(s => !s.hidden && s.timeOffset).length > 0) {
 					// Set maxTime after the virtual 31st of the current month to keep data of previous (longer) months visible
-					const currentMonthDays = daysInMonth(nextTime.getFullYear(), nextTime.getMonth() - 1);
+					let currentMonthDays = daysInMonth(nextTime.getFullYear(), nextTime.getMonth() - 1);
 					myNextTime = new Date(nextTime.getFullYear(), nextTime.getMonth(), nextTime.getDate() + (31 - currentMonthDays));
 					extraMaxTimeSeconds = (myNextTime.getTime() - nextTime.getTime()) / 1000;
 				}
@@ -803,7 +803,7 @@ function Plot(container, options) {
 		minTime = newMinTime;
 
 		if (timeSpanMonths === 1 && alignTimeSpan) {
-			const midMonth = new Date((minTime.getTime() + maxTime.getTime()) / 2);
+			let midMonth = new Date((minTime.getTime() + maxTime.getTime()) / 2);
 			currentMonth = midMonth.getFullYear() * 12 + midMonth.getMonth();
 		}
 		else {
@@ -819,7 +819,7 @@ function Plot(container, options) {
 		let barIndex = 0;
 		barSeriesWithMinMaxValues = 0;
 		for (let i = seriesList.length - 1; i >= 0; i--) {
-			const series = seriesList[i];
+			let series = seriesList[i];
 			if (!series.hidden && !series.bar && !series.inAxis) {
 				series._lineIndex = lineIndex++;
 			}
@@ -828,8 +828,8 @@ function Plot(container, options) {
 			}
 			if (!series.hidden && series.bar && !series.inAxis) {
 				if (series._values && barSeriesWithMinMaxValues !== -1) {
-					const minValueKey = series.minValueKey ?? "min";
-					const maxValueKey = series.maxValueKey ?? "max";
+					let minValueKey = series.minValueKey ?? "min";
+					let maxValueKey = series.maxValueKey ?? "max";
 					if (!!series._values.find(p => isNumber(p[minValueKey]) || isNumber(p[maxValueKey]))) {
 						barSeriesWithMinMaxValues |= 1 << barIndex
 						if (stackSeries || overlapBars)
@@ -853,11 +853,11 @@ function Plot(container, options) {
 			if (series.hidden || !series._values || series.inAxis || series.ignoreForScaling)
 				continue;
 
-			const stackBelowSeries = getStackBelowSeries(series);
+			let stackBelowSeries = getStackBelowSeries(series);
 
-			const usePoint = point => {
+			let usePoint = point => {
 				let pointValue = mirrorValue(series, point[series.valueKey ?? "value"]);
-				const [pointMinValue, pointMaxValue] = mirrorMinMax(series, point[series.minValueKey ?? "min"], point[series.maxValueKey ?? "max"]);
+				let [pointMinValue, pointMaxValue] = mirrorMinMax(series, point[series.minValueKey ?? "min"], point[series.maxValueKey ?? "max"]);
 
 				if (stackBelowSeries.length > 0)
 					pointValue += getStackBaseSum(stackBelowSeries, getOffsetPointTime(series, point.time));
@@ -905,7 +905,7 @@ function Plot(container, options) {
 					usePoint(point);
 				}
 				if (series.bar) {
-					const pointBaseValue = mirrorValue(series, point[series.baseValueKey ?? "base"]);
+					let pointBaseValue = mirrorValue(series, point[series.baseValueKey ?? "base"]);
 					if (isNumber(pointBaseValue)) {
 						if (series.secondary) {
 							if (minValue2 === undefined || pointBaseValue < minValue2)
@@ -989,9 +989,9 @@ function Plot(container, options) {
 			maxValue = 0;
 		}
 		else {
-			const rawMinValue = minValue;
+			let rawMinValue = minValue;
 			// Extend value range by 5% on both ends
-			const range = maxValue - minValue;
+			let range = maxValue - minValue;
 			if (!fixedMin)
 				minValue -= range * 0.05;
 			if (!fixedMax)
@@ -1006,9 +1006,9 @@ function Plot(container, options) {
 			maxValue2 = 0;
 		}
 		else {
-			const rawMinValue = minValue2;
+			let rawMinValue = minValue2;
 			// Extend value range by 5% on both ends
-			const range = maxValue2 - minValue2;
+			let range = maxValue2 - minValue2;
 			if (!fixedMin2)
 				minValue2 -= range * 0.05;
 			if (!fixedMax2)
@@ -1019,22 +1019,22 @@ function Plot(container, options) {
 		}
 
 		if (minValueRange > maxValue - minValue) {
-			const extend = (minValueRange - (maxValue - minValue)) / 2;
+			let extend = (minValueRange - (maxValue - minValue)) / 2;
 			minValue -= extend;
 			maxValue += extend;
 		}
 		if (minValueRangePercent / 100 * minValue > maxValue - minValue) {
-			const extend = (minValueRangePercent / 100 * minValue - (maxValue - minValue)) / 2;
+			let extend = (minValueRangePercent / 100 * minValue - (maxValue - minValue)) / 2;
 			minValue -= extend;
 			maxValue += extend;
 		}
 		if (minValueRange2 > maxValue2 - minValue2) {
-			const extend = (minValueRange2 - (maxValue2 - minValue2)) / 2;
+			let extend = (minValueRange2 - (maxValue2 - minValue2)) / 2;
 			minValue2 -= extend;
 			maxValue2 += extend;
 		}
 		if (minValueRangePercent2 / 100 * minValue2 > maxValue2 - minValue2) {
-			const extend = (minValueRangePercent2 / 100 * minValue2 - (maxValue2 - minValue2)) / 2;
+			let extend = (minValueRangePercent2 / 100 * minValue2 - (maxValue2 - minValue2)) / 2;
 			minValue2 -= extend;
 			maxValue2 += extend;
 		}
@@ -1070,32 +1070,32 @@ function Plot(container, options) {
 			}
 			else {
 				// Values on both axes: synchronise
-				const baseY = getY(baseValue);
-				const baseY2 = getY(baseValue2, true);
+				let baseY = getY(baseValue);
+				let baseY2 = getY(baseValue2, true);
 				if (baseY !== baseY2) {
-					const y = (baseY + baseY2) / 2;
-					const minY = getY(minValue);
-					const maxY = getY(maxValue);
-					const minY2 = getY(minValue2, true);
-					const maxY2 = getY(maxValue2, true);
+					let y = (baseY + baseY2) / 2;
+					let minY = getY(minValue);
+					let maxY = getY(maxValue);
+					let minY2 = getY(minValue2, true);
+					let maxY2 = getY(maxValue2, true);
 					if (baseY > y) {
 						// Primary axis base moves up (extend minValue), secondary moves down (extend maxValue2)
-						const minFactor = (minY - maxY) / (y - maxY);
-						const newMinY = maxY + minFactor * (baseY - maxY);
+						let minFactor = (minY - maxY) / (y - maxY);
+						let newMinY = maxY + minFactor * (baseY - maxY);
 						minValue = getValue(newMinY);
 
-						const maxFactor2 = (minY2 - maxY2) / (minY2 - y);
-						const newMaxY2 = minY2 - maxFactor2 * (minY2 - baseY2);
+						let maxFactor2 = (minY2 - maxY2) / (minY2 - y);
+						let newMaxY2 = minY2 - maxFactor2 * (minY2 - baseY2);
 						maxValue2 = getValue(newMaxY2, true);
 					}
 					else {
 						// Primary axis base moves down (extend maxValue), secondary moves up (extend minValue2)
-						const maxFactor = (minY - maxY) / (minY - y);
-						const newMaxY = minY - maxFactor * (minY - baseY);
+						let maxFactor = (minY - maxY) / (minY - y);
+						let newMaxY = minY - maxFactor * (minY - baseY);
 						maxValue = getValue(newMaxY);
 
-						const minFactor2 = (minY2 - maxY2) / (y - maxY2);
-						const newMinY2 = maxY2 + minFactor2 * (baseY2 - maxY2);
+						let minFactor2 = (minY2 - maxY2) / (y - maxY2);
+						let newMinY2 = maxY2 + minFactor2 * (baseY2 - maxY2);
 						minValue2 = getValue(newMinY2, true);
 					}
 				}
@@ -1120,10 +1120,10 @@ function Plot(container, options) {
 			return;
 		}
 
-		const base1024 = unit === "B" || unit === "KiB" || unit === "MiB" || unit === "GiB" || unit === "TiB";
-		const base1024_2 = unit2 === "B" || unit2 === "KiB" || unit2 === "MiB" || unit2 === "GiB" || unit2 === "TiB";
-		const estTimeExisHeight = fontSize + axisTickLength + axisTickSpacing;   // Estimate time axis
-		const availHeight = height - 2 * padding - headerHeight - estTimeExisHeight;
+		let base1024 = unit === "B" || unit === "KiB" || unit === "MiB" || unit === "GiB" || unit === "TiB";
+		let base1024_2 = unit2 === "B" || unit2 === "KiB" || unit2 === "MiB" || unit2 === "GiB" || unit2 === "TiB";
+		let estTimeExisHeight = fontSize + axisTickLength + axisTickSpacing;   // Estimate time axis
+		let availHeight = height - 2 * padding - headerHeight - estTimeExisHeight;
 
 		if (primaryAxisUsed) {
 			let data = { stops: valueGrid, minValue, maxValue, availSpace: availHeight, fontSize, unit, base1024, decimals: valueDecimals, fixUnit, logBase };
@@ -1168,10 +1168,10 @@ function Plot(container, options) {
 			if (isSet(displayUnit))
 				valueAxisWidth += Math.ceil(GraphicTools.getTextWidth(displayUnit, fontSize, fontFamily));
 			for (let i = 0; i < valueGrid.length; i++) {
-				const gridItem = valueGrid[i];
+				let gridItem = valueGrid[i];
 				if (gridItem.length >= 2) {
-					const label = gridItem[1];
-					const labelWidth = Math.ceil(GraphicTools.getTextWidth(label, fontSize, fontFamily, "700"));
+					let label = gridItem[1];
+					let labelWidth = Math.ceil(GraphicTools.getTextWidth(label, fontSize, fontFamily, "700"));
 					if (labelWidth > valueAxisWidth)
 						valueAxisWidth = labelWidth;
 				}
@@ -1189,10 +1189,10 @@ function Plot(container, options) {
 			if (isSet(displayUnit2))
 				valueAxisWidth2 += Math.ceil(GraphicTools.getTextWidth(displayUnit2, fontSize, fontFamily));
 			for (let i = 0; i < valueGrid2.length; i++) {
-				const gridItem = valueGrid2[i];
+				let gridItem = valueGrid2[i];
 				if (gridItem.length >= 2) {
-					const label = gridItem[1];
-					const labelWidth = Math.ceil(GraphicTools.getTextWidth(label, fontSize, fontFamily, "700"));
+					let label = gridItem[1];
+					let labelWidth = Math.ceil(GraphicTools.getTextWidth(label, fontSize, fontFamily, "700"));
 					if (labelWidth > valueAxisWidth2)
 						valueAxisWidth2 = labelWidth;
 				}
@@ -1274,9 +1274,9 @@ function Plot(container, options) {
 				// So we're using the middle time of the plot, assuming it only spans a single base
 				// interval (day, month etc.). Any longer plots would result in confusing time-based
 				// labels anyway.
-				const midTime = new Date((minTime.getTime() + maxTime.getTime()) / 2);
-				const seriesStartTime = timeSpanInterval.getOffset(midTime, -(series.timeOffset ?? 0));
-				const timeStr = timeFormat(seriesStartTime);
+				let midTime = new Date((minTime.getTime() + maxTime.getTime()) / 2);
+				let seriesStartTime = timeSpanInterval.getOffset(midTime, -(series.timeOffset ?? 0));
+				let timeStr = timeFormat(seriesStartTime);
 				text = text.replace("$D", timeStr);
 			}
 			else {
@@ -1327,17 +1327,17 @@ function Plot(container, options) {
 
 		// NOTE: All integer time spans in this function are in seconds.
 		// Keep the available width positive to prevent later data mess and browser blocking
-		const availWidth = Math.max(1, dataWidth);
+		let availWidth = Math.max(1, dataWidth);
 		//let timeSpanSeconds = (maxTime.getTime() - minTime.getTime()) / 1000;
-		const textWidth = 50 / timeStopsFactor;
-		const tickCount = availWidth / textWidth;
+		let textWidth = 50 / timeStopsFactor;
+		let tickCount = availWidth / textWidth;
 		let timePerTick = timeSpanSeconds / tickCount;
 		if (useMonthInterval && timePerTick < 30 * 86400)
 			timePerTick = 30 * 86400;
 		if (lineCount === 0 && barInterval > 0 && timePerTick < barInterval)
 			timePerTick = barInterval;
 		const pixelsPerSubTick = 10;
-		const subTickCount = availWidth / pixelsPerSubTick;
+		let subTickCount = availWidth / pixelsPerSubTick;
 		let timePerSubTick = timeSpanSeconds / subTickCount;
 		if (lineCount === 0 && barInterval > 0 && timePerSubTick < barInterval)
 			timePerSubTick = barInterval;
@@ -1379,7 +1379,7 @@ function Plot(container, options) {
 		}
 		else if (timePerTick <= 30) {
 			// Up to 30 seconds
-			const seconds = getNextGreaterValue(timePerTick, [1, 2, 5, 10, 15, 30]);
+			let seconds = getNextGreaterValue(timePerTick, [1, 2, 5, 10, 15, 30]);
 			tickInterval = TimeInterval.seconds(seconds);
 
 			let options;
@@ -1391,7 +1391,7 @@ function Plot(container, options) {
 				case 15: options = [1, 5, 15]; break;
 				case 30: options = [1, 2, 5, 10, 15, 30]; break;
 			}
-			const subSeconds = getNextGreaterValue(timePerSubTick, options);
+			let subSeconds = getNextGreaterValue(timePerSubTick, options);
 			subTickInterval = TimeInterval.seconds(subSeconds);
 			mainTickInterval = seconds >= 30 ? TimeInterval.hours() : TimeInterval.minutes();
 
@@ -1414,7 +1414,7 @@ function Plot(container, options) {
 		}
 		else if (timePerTick <= 30 * 60) {
 			// Up to 30 minutes
-			const minutes = getNextGreaterValue(timePerTick / 60, [1, 2, 5, 10, 15, 30]);
+			let minutes = getNextGreaterValue(timePerTick / 60, [1, 2, 5, 10, 15, 30]);
 			tickInterval = TimeInterval.minutes(minutes);
 
 			let options;
@@ -1426,7 +1426,7 @@ function Plot(container, options) {
 				case 15: options = [30, 60, 300, 900]; break;
 				case 30: options = [60, 120, 300, 600, 900, 1200]; break;
 			}
-			const subSeconds = getNextGreaterValue(timePerSubTick, options);
+			let subSeconds = getNextGreaterValue(timePerSubTick, options);
 			if (subSeconds < 60)
 				subTickInterval = TimeInterval.seconds(subSeconds);
 			else
@@ -1459,7 +1459,7 @@ function Plot(container, options) {
 		}
 		else if (timePerTick <= 12 * 3600) {
 			// Up to 12 hours
-			const hours = getNextGreaterValue(timePerTick / 3600, [1, 2, 3, 6, 12]);
+			let hours = getNextGreaterValue(timePerTick / 3600, [1, 2, 3, 6, 12]);
 			tickInterval = TimeInterval.hours(hours);
 
 			let options;
@@ -1470,7 +1470,7 @@ function Plot(container, options) {
 				case 6: options = [15, 30, 60, 120, 180, 360]; break;
 				case 12: options = [30, 60, 180, 360, 720]; break;
 			}
-			const subMinutes = getNextGreaterValue(timePerSubTick / 60, options);
+			let subMinutes = getNextGreaterValue(timePerSubTick / 60, options);
 			if (subMinutes < 60)
 				subTickInterval = TimeInterval.minutes(subMinutes);
 			else
@@ -1496,7 +1496,7 @@ function Plot(container, options) {
 		}
 		else if (timePerTick <= 2 * 86400) {
 			// Up to 2 days
-			const days = getNextGreaterValue(timePerTick / 86400, [1, 2]);
+			let days = getNextGreaterValue(timePerTick / 86400, [1, 2]);
 			tickInterval = TimeInterval.days(days);
 
 			let options;
@@ -1504,7 +1504,7 @@ function Plot(container, options) {
 				case 1: options = [1, 3, 6, 12, 24]; break;
 				case 2: options = [3, 6, 12, 24, 48]; break;
 			}
-			const subHours = getNextGreaterValue(timePerSubTick / 3600, options);
+			let subHours = getNextGreaterValue(timePerSubTick / 3600, options);
 			if (subHours < 24)
 				subTickInterval = TimeInterval.hours(subHours);
 			else
@@ -1525,7 +1525,7 @@ function Plot(container, options) {
 		}
 		else if (timePerTick <= 2 * 7 * 86400) {
 			// Up to 2 weeks
-			const weeks = getNextGreaterValue(timePerTick / 7 / 86400, [1, 2]);
+			let weeks = getNextGreaterValue(timePerTick / 7 / 86400, [1, 2]);
 			tickInterval = TimeInterval.weeks(weeks);
 
 			let options;
@@ -1533,7 +1533,7 @@ function Plot(container, options) {
 				case 1: options = [1, 7]; break;
 				case 2: options = [1, 7, 14]; break;
 			}
-			const subDays = getNextGreaterValue(timePerSubTick / 86400, options);
+			let subDays = getNextGreaterValue(timePerSubTick / 86400, options);
 			if (subDays < 7)
 				subTickInterval = TimeInterval.days(subDays);
 			else
@@ -1559,7 +1559,7 @@ function Plot(container, options) {
 		}
 		else if (timePerTick <= 180 * 86400) {
 			// Up to 6 months
-			const months = getNextGreaterValue(timePerTick / 30 / 86400, [1, 2, 3, 6]);
+			let months = getNextGreaterValue(timePerTick / 30 / 86400, [1, 2, 3, 6]);
 			tickInterval = TimeInterval.months(months);
 
 			// Define a month as 30 days for internal calculation
@@ -1570,7 +1570,7 @@ function Plot(container, options) {
 				case 3: options = [30, 90]; break;
 				case 6: options = [30, 60, 90, 180]; break;
 			}
-			const subDays = getNextGreaterValue(timePerSubTick / 86400, options);
+			let subDays = getNextGreaterValue(timePerSubTick / 86400, options);
 			if (subDays < 30) {
 				subTickInterval = TimeInterval.days(subDays);
 				filterDays = true;   // No lines close to next month start
@@ -1606,7 +1606,7 @@ function Plot(container, options) {
 		}
 		else {
 			// 6 months and more
-			const years = getNextGreaterValue(timePerTick / 360 / 86400, [1, 2, 5, 10, 20, 50, 100]);
+			let years = getNextGreaterValue(timePerTick / 360 / 86400, [1, 2, 5, 10, 20, 50, 100]);
 			tickInterval = TimeInterval.years(years);
 
 			let options;
@@ -1619,7 +1619,7 @@ function Plot(container, options) {
 				case 50: options = [5 * 12, 10 * 12, 25 * 12, 50 * 12]; break;
 				case 100: options = [10 * 12, 25 * 12, 50 * 12, 100 * 12]; break;
 			}
-			const subMonths = getNextGreaterValue(timePerSubTick / 30 / 86400, options);
+			let subMonths = getNextGreaterValue(timePerSubTick / 30 / 86400, options);
 			if (subMonths < 12)
 				subTickInterval = TimeInterval.months(subMonths);
 			else
@@ -1643,16 +1643,16 @@ function Plot(container, options) {
 			}
 		}
 
-		const tickRange = tickInterval.getTimes(maxTime, minTime);
+		let tickRange = tickInterval.getTimes(maxTime, minTime);
 		let subTickRange = subTickInterval?.getTimes(maxTime, minTime);
 		if (filterDays)
 			subTickRange = subTickRange?.filter(time => time.getDate() < 28);
 		if (mainTickInterval) {
-			const mainTickRange = mainTickInterval.getTimes(maxTime, minTime);
+			let mainTickRange = mainTickInterval.getTimes(maxTime, minTime);
 			for (let time of mainTickRange) {
 				if (time > maxTime)
 					continue;   // Include exact stop at maxTime
-				const withLabel = tickRange.some(t => t.getTime() === time.getTime());
+				let withLabel = tickRange.some(t => t.getTime() === time.getTime());
 				timeGrid.push([time, withLabel ? timeFormat(time) : null, true]);
 			}
 		}
@@ -1664,9 +1664,9 @@ function Plot(container, options) {
 				if (longestMonth) {
 					// Move the tick date to a longest month (use January) to get all day numbers
 					// (the time format only contains the day number, no weekdays, months of years)
-					const timeInLongestMonth = new Date(time.getTime());
-					const midMonth = new Date((minTime.getTime() + maxTime.getTime()) / 2);
-					const days = daysInMonth(midMonth.getFullYear(), midMonth.getMonth());
+					let timeInLongestMonth = new Date(time.getTime());
+					let midMonth = new Date((minTime.getTime() + maxTime.getTime()) / 2);
+					let days = daysInMonth(midMonth.getFullYear(), midMonth.getMonth());
 					if (days !== 31) {
 						// Move by the number of days in this month, the next month has 31 days
 						timeInLongestMonth.setDate(timeInLongestMonth.getDate() + days);
@@ -1707,22 +1707,22 @@ function Plot(container, options) {
 	}
 
 	function drawValueAxis(secondary) {
-		const secondaryData = secondary && secondaryAxisUsed;
+		let secondaryData = secondary && secondaryAxisUsed;
 		if (hideAxes || dataHeight <= 0)
 			return;
 
-		const tickStart = axisLine ? 1 : 0;
-		const tickEnd = tickStart + axisTickLength;
-		const labelStart = tickEnd + axisTickSpacing;
+		let tickStart = axisLine ? 1 : 0;
+		let tickEnd = tickStart + axisTickLength;
+		let labelStart = tickEnd + axisTickSpacing;
 
-		const xOffset = secondary ? padding + valueAxisWidth + dataWidth : padding;
-		const lineX = secondary ? 0.5 : valueAxisWidth - 0.5;
-		const tickX1 = secondary ? tickEnd : valueAxisWidth - tickEnd;
-		const tickX2 = secondary ? tickStart : valueAxisWidth - tickStart;
-		const labelX = secondary ? labelStart : valueAxisWidth - labelStart;
-		const textAnchor = secondary ? "start" : "end";
+		let xOffset = secondary ? padding + valueAxisWidth + dataWidth : padding;
+		let lineX = secondary ? 0.5 : valueAxisWidth - 0.5;
+		let tickX1 = secondary ? tickEnd : valueAxisWidth - tickEnd;
+		let tickX2 = secondary ? tickStart : valueAxisWidth - tickStart;
+		let labelX = secondary ? labelStart : valueAxisWidth - labelStart;
+		let textAnchor = secondary ? "start" : "end";
 
-		const svgLayer = SVG.create("g", svg.svg, null, {
+		let svgLayer = SVG.create("g", svg.svg, null, {
 			"class": "layer-value-axis",
 			"transform": "translate(" + xOffset + " " + (padding + headerHeight) + ")"
 		});
@@ -1742,11 +1742,11 @@ function Plot(container, options) {
 		}
 
 		let unitY = -headerHeight;
-		const grid = secondaryData ? valueGrid2 : valueGrid;
+		let grid = secondaryData ? valueGrid2 : valueGrid;
 		for (let i = 0; i < grid.length; i++) {
-			const gridItem = grid[i];
+			let gridItem = grid[i];
 			if (gridItem.length >= 2 && gridItem[1]) {
-				const gridY = dpRound(getY(gridItem[0], secondaryData));
+				let gridY = dpRound(getY(gridItem[0], secondaryData));
 				if (axisTickLength > 0) {
 					SVG.create("line", svgLayer, null, {
 						"x1": tickX1,
@@ -1757,7 +1757,7 @@ function Plot(container, options) {
 					});
 				}
 
-				const labelText = SVG.create("text", svgLayer, null, {
+				let labelText = SVG.create("text", svgLayer, null, {
 					"x": labelX,
 					"y": gridY + 1,
 					"dominant-baseline": "middle",
@@ -1779,7 +1779,7 @@ function Plot(container, options) {
 			unitY = 0;
 			unitBaseline = "hanging";
 		}
-		const unitText = SVG.create("text", svgLayer, null, {
+		let unitText = SVG.create("text", svgLayer, null, {
 			"x": labelX,
 			"y": unitY,
 			"dominant-baseline": unitBaseline,
@@ -1792,21 +1792,21 @@ function Plot(container, options) {
 	}
 
 	function drawInAxisData(secondary) {
-		const secondaryData = secondary && secondaryAxisUsed;
+		let secondaryData = secondary && secondaryAxisUsed;
 		if (hideAxes || dataHeight <= 0)
 			return;
 
-		const tickStart = axisLine ? 1 : 0;
-		const tickEnd = tickStart + axisTickLength + axisTickSpacing;
-		const labelStart = tickEnd;
+		let tickStart = axisLine ? 1 : 0;
+		let tickEnd = tickStart + axisTickLength + axisTickSpacing;
+		let labelStart = tickEnd;
 
-		const xOffset = secondary ? padding + valueAxisWidth + dataWidth : padding;
-		const tickX1 = secondary ? tickEnd : valueAxisWidth - tickEnd;
-		const tickX2 = secondary ? tickStart : valueAxisWidth - tickStart;
-		const labelX = secondary ? labelStart : valueAxisWidth - labelStart;
-		const textAnchor = secondary ? "start" : "end";
+		let xOffset = secondary ? padding + valueAxisWidth + dataWidth : padding;
+		let tickX1 = secondary ? tickEnd : valueAxisWidth - tickEnd;
+		let tickX2 = secondary ? tickStart : valueAxisWidth - tickStart;
+		let labelX = secondary ? labelStart : valueAxisWidth - labelStart;
+		let textAnchor = secondary ? "start" : "end";
 
-		const svgLayer = SVG.create("g", svg.svg, null, {
+		let svgLayer = SVG.create("g", svg.svg, null, {
 			"class": "layer-in-axis-data",
 			"transform": "translate(" + xOffset + " " + (padding + headerHeight) + ")"
 		});
@@ -1815,7 +1815,7 @@ function Plot(container, options) {
 		else
 			svg.inAxisData = svgLayer;
 
-		const labels = [];
+		let labels = [];
 		for (let series of seriesList) {
 			if (series.hidden || !series._values || series._values.length === 0 || !series.inAxis || !!series.secondary !== secondaryData)
 				continue;
@@ -1824,17 +1824,17 @@ function Plot(container, options) {
 
 			let point = series._values[series._values.length - 1];
 			let pointValue = point[series.valueKey ?? "value"];
-			const layoutPointValue = mirrorValue(series, pointValue);
+			let layoutPointValue = mirrorValue(series, pointValue);
 			if (isNumber(pointValue) && layoutPointValue >= (secondaryData ? minValue2 : minValue) && layoutPointValue <= (secondaryData ? maxValue2 : maxValue)) {
-				const y = dpRound(getY(layoutPointValue, secondaryData));
+				let y = dpRound(getY(layoutPointValue, secondaryData));
 
-				const formatValue = (secondaryData ? formatValueForAxis2 : formatValueForAxis) ??
+				let formatValue = (secondaryData ? formatValueForAxis2 : formatValueForAxis) ??
 					(value => GraphicTools.formatNumber(value, secondaryData ? valueDecimals2 : valueDecimals));
 
 				//const valueText = GraphicTools.formatNumber(pointValue, secondaryData ? valueDecimals2 : valueDecimals);
-				const valueText = formatValue(pointValue);
-				const textWidth = Math.ceil(GraphicTools.getTextWidth(valueText, fontSize, fontFamily))
-				const rectHeight = Math.ceil(fontSize * 1.2 / 2) * 2;
+				let valueText = formatValue(pointValue);
+				let textWidth = Math.ceil(GraphicTools.getTextWidth(valueText, fontSize, fontFamily))
+				let rectHeight = Math.ceil(fontSize * 1.2 / 2) * 2;
 
 				labels.push({
 					y,
@@ -1849,11 +1849,11 @@ function Plot(container, options) {
 		GraphicTools.avoidCollisions(labels, 0, dataHeight);
 
 		for (let label of labels) {
-			const y = label.y;
-			const height = label.height;
-			const textWidth = label.textWidth;
-			const color = label.color;
-			const valueText = label.valueText;
+			let y = label.y;
+			let height = label.height;
+			let textWidth = label.textWidth;
+			let color = label.color;
+			let valueText = label.valueText;
 
 			SVG.create("rect", svgLayer, null, {
 				"x": dpRound(secondary ? labelX : labelX - textWidth) - 2,
@@ -1873,7 +1873,7 @@ function Plot(container, options) {
 				});
 			}
 
-			const labelText = SVG.create("text", svgLayer, null, {
+			let labelText = SVG.create("text", svgLayer, null, {
 				"x": labelX,
 				"y": y + 1,
 				"dominant-baseline": "middle",
@@ -1890,9 +1890,9 @@ function Plot(container, options) {
 		if (hideAxes)
 			return;
 
-		const tickStart = axisLine ? 1 : 0;
-		const tickEnd = tickStart + axisTickLength;
-		const labelStart = tickEnd + axisTickSpacing;
+		let tickStart = axisLine ? 1 : 0;
+		let tickEnd = tickStart + axisTickLength;
+		let labelStart = tickEnd + axisTickSpacing;
 
 		svg.timeAxis = SVG.create("g", svg.svg, null, {
 			"class": "layer-time-axis",
@@ -1908,9 +1908,9 @@ function Plot(container, options) {
 			});
 		}
 		for (let i = 0; i < timeGrid.length; i++) {
-			const gridItem = timeGrid[i];
+			let gridItem = timeGrid[i];
 			if (gridItem.length >= 2 && gridItem[1]) {
-				const gridX = dpRound(getX(gridItem[0]));
+				let gridX = dpRound(getX(gridItem[0]));
 				if (axisTickLength > 0) {
 					SVG.create("line", svg.timeAxis, null, {
 						"x1": gridX + 0.5,
@@ -1922,7 +1922,7 @@ function Plot(container, options) {
 				}
 
 				let label = gridItem[1].split("|");
-				const labelText = SVG.create("text", svg.timeAxis, null, {
+				let labelText = SVG.create("text", svg.timeAxis, null, {
 					"x": gridX,
 					"y": labelStart,
 					"dominant-baseline": "hanging",
@@ -1946,14 +1946,14 @@ function Plot(container, options) {
 				}
 				else {
 					// Segmented label with two non-empty parts (make first text bold)
-					const width1 = GraphicTools.getTextWidth(label[0], fontSize, fontFamily, 700);
-					const width2 = GraphicTools.getTextWidth(label[1], fontSize, fontFamily);
+					let width1 = GraphicTools.getTextWidth(label[0], fontSize, fontFamily, 700);
+					let width2 = GraphicTools.getTextWidth(label[1], fontSize, fontFamily);
 
 					labelText.setAttribute("x", gridX - width2 / 2);
 					labelText.setAttribute("font-weight", "700");
 					labelText.textContent = label[0];
 
-					const labelText2 = SVG.create("text", svg.timeAxis, null, {
+					let labelText2 = SVG.create("text", svg.timeAxis, null, {
 						"x": gridX + width1 / 2,
 						"y": labelStart,
 						"dominant-baseline": "hanging",
@@ -1982,11 +1982,11 @@ function Plot(container, options) {
 			grid = valueGrid2;
 			sec = true;
 		}
-		const strokeWidth = isPrinting ? 0.25 : Math.max(0.5, 1 / devicePixelRatio);
+		let strokeWidth = isPrinting ? 0.25 : Math.max(0.5, 1 / devicePixelRatio);
 		for (let i = 0; i < grid.length; i++) {
-			const gridItem = grid[i];
+			let gridItem = grid[i];
 			if (gridItem.length === level) {
-				const gridY = dpRound(getY(gridItem[0], sec));
+				let gridY = dpRound(getY(gridItem[0], sec));
 				if (!isFinite(gridY))
 					continue;   // no value range set (minValue === maxValue === 0)
 				SVG.create("line", svg["valueGrid" + level], null, {
@@ -2009,11 +2009,11 @@ function Plot(container, options) {
 			"class": "layer-time-grid-" + level,
 			"transform": "translate(" + (padding + valueAxisWidth) + " " + (padding + headerHeight) + ")"
 		});
-		const strokeWidth = isPrinting ? 0.25 : Math.max(0.5, 1 / devicePixelRatio);
+		let strokeWidth = isPrinting ? 0.25 : Math.max(0.5, 1 / devicePixelRatio);
 		for (let i = 0; i < timeGrid.length; i++) {
-			const gridItem = timeGrid[i];
+			let gridItem = timeGrid[i];
 			if (gridItem.length === level) {
-				const gridX = dpRound(getX(gridItem[0]));
+				let gridX = dpRound(getX(gridItem[0]));
 				SVG.create("line", svg["timeGrid" + level], null, {
 					"x1": gridX + 0.5,
 					"y1": 0,
@@ -2041,7 +2041,7 @@ function Plot(container, options) {
 				if (marker.secondary && !secondaryAxisUsed)
 					continue;
 
-				const isLineNotHorizontal =
+				let isLineNotHorizontal =
 					marker.type === "line" &&
 					(isNumber(marker.minValue) && isNumber(marker.maxValue) ||
 					!isNumber(marker.minValue) && isSet(marker.minTime));
@@ -2050,7 +2050,7 @@ function Plot(container, options) {
 				// This assumes that the marker times are aligned with the bar interval.
 				// If not, they still look strange, and now also off. So better align the marker times with bars!
 				// Vertical/diagonal line markers are not affected by this.
-				const moveTimeBeforeBars = time => {
+				let moveTimeBeforeBars = time => {
 					if (isLineNotHorizontal)
 						return time;
 					else if (useMonthInterval)
@@ -2059,7 +2059,7 @@ function Plot(container, options) {
 						return new Date(time.getTime() - 0.5 * barInterval * 1000);
 				};
 
-				const convertTime = (time, edgeTime) => {
+				let convertTime = (time, edgeTime) => {
 					if (isNumber(time)) {
 						if (timeSpanMonths > 0)
 							time = timeMonthsToMs(timeMillisecondsToMonths(maxTime) - time / (30 * 86400));
@@ -2075,8 +2075,8 @@ function Plot(container, options) {
 					return time;
 				};
 
-				const markerMinTime = convertTime(isSet(marker.minTime) ? marker.minTime : minTime, minTime);
-				const markerMaxTime = convertTime(isSet(marker.maxTime) ? marker.maxTime : maxTime, maxTime);
+				let markerMinTime = convertTime(isSet(marker.minTime) ? marker.minTime : minTime, minTime);
+				let markerMaxTime = convertTime(isSet(marker.maxTime) ? marker.maxTime : maxTime, maxTime);
 				if (markerMinTime >= maxTime || markerMaxTime <= minTime)
 					continue;   // This marker is out of view
 
@@ -2095,8 +2095,8 @@ function Plot(container, options) {
 							// lines directly on the min/max value still visible.
 							if (Math.min(markerMinValue, markerMaxValue) <= (marker.secondary ? maxValue2 : maxValue) &&
 								Math.max(markerMinValue, markerMaxValue) >= (marker.secondary ? minValue2 : minValue)) {
-								const y1 = dpRound(getY(markerMinValue, marker.secondary));
-								const y2 = dpRound(getY(markerMaxValue, marker.secondary));
+								let y1 = dpRound(getY(markerMinValue, marker.secondary));
+								let y2 = dpRound(getY(markerMaxValue, marker.secondary));
 								SVG.create("line", svg.markers, null, {
 									"x1": dpRound(getX(markerMinTime)),
 									"y1": y1 + 0.5,
@@ -2112,7 +2112,7 @@ function Plot(container, options) {
 						}
 						else if (isSet(marker.minTime)) {
 							// Vertical line
-							const x = dpRound(getX(markerMinTime));
+							let x = dpRound(getX(markerMinTime));
 							SVG.create("line", svg.markers, null, {
 								"x1": x + 0.5,
 								"y1": 0,
@@ -2127,8 +2127,8 @@ function Plot(container, options) {
 						}
 						break;
 					case "rect":
-						const markerMinValue = isNumber(marker.minValue) ? marker.minValue : (marker.secondary ? minValue2 : minValue);
-						const markerMaxValue = isNumber(marker.maxValue) ? marker.maxValue : (marker.secondary ? maxValue2 : maxValue);
+						let markerMinValue = isNumber(marker.minValue) ? marker.minValue : (marker.secondary ? minValue2 : minValue);
+						let markerMaxValue = isNumber(marker.maxValue) ? marker.maxValue : (marker.secondary ? maxValue2 : maxValue);
 						if (markerMinValue < (marker.secondary ? maxValue2 : maxValue) && markerMaxValue > (marker.secondary ? minValue2 : minValue)) {
 							SVG.create("rect", svg.markers, null, {
 								"x": dpRound(getX(markerMinTime)),
@@ -2161,10 +2161,10 @@ function Plot(container, options) {
 		// that the hovered entry can be found from the pointer position (see getSeriesLabelAtPoint).
 		seriesLabelPositions.clear();
 
-		const havePrimarySeries = seriesList.filter(s => !s.secondary).length > 0;
+		let havePrimarySeries = seriesList.filter(s => !s.secondary).length > 0;
 		let x = 0, y = 0;
 		for (let i = 0; i < seriesList.length; i++) {
-			const series = seriesList[i];
+			let series = seriesList[i];
 			let label = resolveLabelText(series);
 			let smallLabel;
 			const smallLabelSize = 0.75;
@@ -2186,9 +2186,9 @@ function Plot(container, options) {
 				else if (series._values.length >= 1000)
 					smallLabel += Math.round(series._values.length / 1000) + "k";
 			}
-			const textWidth = Math.ceil(GraphicTools.getTextWidth(label, fontSize, fontFamily));
-			const smallTextWidth = smallLabel ? smallLabelMargin + Math.ceil(GraphicTools.getTextWidth(smallLabel, fontSize * smallLabelSize, fontFamily)) : 0;
-			const labelWidth = 16 + textWidth + smallTextWidth;
+			let textWidth = Math.ceil(GraphicTools.getTextWidth(label, fontSize, fontFamily));
+			let smallTextWidth = smallLabel ? smallLabelMargin + Math.ceil(GraphicTools.getTextWidth(smallLabel, fontSize * smallLabelSize, fontFamily)) : 0;
+			let labelWidth = 16 + textWidth + smallTextWidth;
 			if (x > 0 && x + labelWidth > dataWidth - 2 * labelHPadding) {
 				// Does not fit in the same line, move to next line
 				y += Math.round(fontSize * 1.3);
@@ -2231,8 +2231,8 @@ function Plot(container, options) {
 				"opacity": series.opacity || 1
 			});
 			if (series.negativeColor) {
-				const x0 = x;
-				const y0 = y + Math.round(fontSize * 0.5);
+				let x0 = x;
+				let y0 = y + Math.round(fontSize * 0.5);
 				SVG.create("path", svg.labels, null, {
 					"d": "M" + x0 + "," + y0 + " A 4 4 0 0 0 " + (x0 + 8) + " " + y0,
 					"stroke": series.hidden ? selectColor(series.negativeColor) : "none",
@@ -2240,9 +2240,9 @@ function Plot(container, options) {
 					"opacity": series.opacity || 1
 				});
 			}
-			const labelGroup = SVG.create("g", svg.labels);
+			let labelGroup = SVG.create("g", svg.labels);
 
-			const circleRect = SVG.create("rect", labelGroup, null, {
+			let circleRect = SVG.create("rect", labelGroup, null, {
 				"x": x - 3,
 				"y": y - 4,
 				"width": 3 + 13 + (changeSeriesCallback ? 0 : 1),   // when both areas have the same click action, leave no gap between them
@@ -2254,7 +2254,7 @@ function Plot(container, options) {
 			x += 14;
 
 			// TODO: If label is empty and series.isAxis is effectively true, draw a y-axis icon instead (and measure that further up)
-			const labelText = SVG.create("text", labelGroup, null, {
+			let labelText = SVG.create("text", labelGroup, null, {
 				"x": x,
 				"y": y,
 				"dominant-baseline": "hanging",
@@ -2304,7 +2304,7 @@ function Plot(container, options) {
 			//title.textContent = series._dataSource?._optimalTopic ?? "?";
 
 			if (smallLabel) {
-				const smallLabelText = SVG.create("text", svg.labels, null, {
+				let smallLabelText = SVG.create("text", svg.labels, null, {
 					"x": x + smallLabelMargin,
 					"y": y + fontSize * (1 - smallLabelSize),
 					"dominant-baseline": "hanging",
@@ -2345,7 +2345,7 @@ function Plot(container, options) {
 				y += Math.round(fontSize * 1.3);
 				x = 0;
 			}
-			const addButton = SVG.create("rect", svg.labels, null, {
+			let addButton = SVG.create("rect", svg.labels, null, {
 				"x": x - 0.5,
 				"y": y - 4 - 0.5,
 				"width": addButtonWidth,
@@ -2358,7 +2358,7 @@ function Plot(container, options) {
 			addButton.addEventListener("click", e => addSeriesCallback && addSeriesCallback());
 			addButton.addEventListener("mouseover", e => SVG.setAttribute(addButton, "opacity", 0.67));
 			addButton.addEventListener("mouseout", e => SVG.setAttribute(addButton, "opacity", 0.33));
-			const addButtonText = SVG.create("text", svg.labels, null, {
+			let addButtonText = SVG.create("text", svg.labels, null, {
 				"x": x + addButtonWidth / 2 - 0.5,
 				"y": y,
 				"dominant-baseline": "hanging",
@@ -2393,9 +2393,9 @@ function Plot(container, options) {
 	function highlightSeriesInternal(series) {
 		hoveredSeriesLabel = series;
 		for (let i = 0; i < seriesList.length; i++) {
-			const svgLayer = svg["data" + i];
+			let svgLayer = svg["data" + i];
 			if (svgLayer) {
-				const target = series ?
+				let target = series ?
 					series === seriesList[i] ? "1" : "0.25" :
 					"1";
 				svgLayer.animate([
@@ -2415,16 +2415,16 @@ function Plot(container, options) {
 	// series tooltip. The min/max timestamps are kept as well so a marker can be drawn at those
 	// points later without scanning the values again.
 	function computeSeriesTooltipData(series) {
-		const valueKey = series.valueKey ?? "value";
+		let valueKey = series.valueKey ?? "value";
 		let count = 0;
 		let min, max;   // each: { value, time }
 		if (series._values) {
 			for (let point of series._values) {
-				const time = getOffsetPointTime(series, point.time);
+				let time = getOffsetPointTime(series, point.time);
 				if (!time || time < minTime || time > maxTime)
 					continue;
 				count++;
-				const value = point[valueKey];
+				let value = point[valueKey];
 				if (!isNumber(value))
 					continue;
 				if (!min || value < min.value)
@@ -2446,16 +2446,16 @@ function Plot(container, options) {
 	// the SVG being recreated. When animate is true (called from the hover handler) it fades in/out;
 	// on redraws (animate falsy) it is rebuilt instantly so it stays put without flickering.
 	function updateSeriesTooltip(animate) {
-		const series = hoveredSeriesLabel;
-		const pos = series && seriesLabelPositions.get(series);
+		let series = hoveredSeriesLabel;
+		let pos = series && seriesLabelPositions.get(series);
 
 		// Hide when nothing is hovered (or the entry is no longer drawable)
 		if (!series || series.hidden || series.inAxis || hideLabels || !pos) {
 			if (svg.seriesTooltip) {
-				const layer = svg.seriesTooltip;
+				let layer = svg.seriesTooltip;
 				delete svg.seriesTooltip;
 				if (animate) {
-					const fade = layer.animate([
+					let fade = layer.animate([
 						{ "opacity": layer.style.opacity || "1" },
 						{ "opacity": "0" }
 					], {
@@ -2471,9 +2471,9 @@ function Plot(container, options) {
 			return;
 		}
 
-		const data = computeSeriesTooltipData(series);
-		const valueFormatter = series.secondary ? formatValueForCursor2 : formatValueForCursor;
-		const formatValue = value => valueFormatter ? valueFormatter(value) : GraphicTools.formatNumber(value, -6, 4);
+		let data = computeSeriesTooltipData(series);
+		let valueFormatter = series.secondary ? formatValueForCursor2 : formatValueForCursor;
+		let formatValue = value => valueFormatter ? valueFormatter(value) : GraphicTools.formatNumber(value, -6, 4);
 
 		let sourceText = data.sourceId;
 		if (sourceText && sourceIdResolver)
@@ -2490,23 +2490,23 @@ function Plot(container, options) {
 		if (data.min && data.max)
 			valuesLine += ", Min: " + formatValue(data.min.value) + ", Max: " + formatValue(data.max.value);
 
-		const lines = [
+		let lines = [
 			...sourceLines,
 			valuesLine
 		];
 
 		// Size the box from its content
-		const boxPad = innerPadding;
-		const lineHeight = Math.round(fontSize * 1.3);
+		let boxPad = innerPadding;
+		let lineHeight = Math.round(fontSize * 1.3);
 		let textWidth = 0;
 		for (let line of lines)
 			textWidth = Math.max(textWidth, Math.ceil(GraphicTools.getTextWidth(line, fontSize, fontFamily)));
-		const boxWidth = textWidth + 2 * (boxPad + 2);
-		const boxHeight = lines.length * lineHeight + 2 * boxPad;
+		let boxWidth = textWidth + 2 * (boxPad + 2);
+		let boxHeight = lines.length * lineHeight + 2 * boxPad;
 
 		// Anchor below the hovered legend entry, clamped to the plot width
-		const groupX = padding + valueAxisWidth + labelHPadding;
-		const groupY = padding;
+		let groupX = padding + valueAxisWidth + labelHPadding;
+		let groupY = padding;
 		let left = groupX + pos.x;
 		let top = groupY + pos.y + fontSize + innerPadding;
 		if (left + boxWidth > width - padding)
@@ -2514,9 +2514,9 @@ function Plot(container, options) {
 		if (left < padding)
 			left = padding;
 
-		const hadTooltip = !!svg.seriesTooltip;
+		let hadTooltip = !!svg.seriesTooltip;
 		svg.seriesTooltip?.remove();
-		const layer = svg.seriesTooltip = SVG.create("g", svg.svg, null, {
+		let layer = svg.seriesTooltip = SVG.create("g", svg.svg, null, {
 			"class": "layer-series-tooltip",
 			"transform": "translate(" + left + " " + top + ")",
 			"pointer-events": "none"
@@ -2535,7 +2535,7 @@ function Plot(container, options) {
 		});
 
 		for (let i = 0; i < lines.length; i++) {
-			const text = SVG.create("text", layer, null, {
+			let text = SVG.create("text", layer, null, {
 				"x": boxPad + 2,
 				"y": boxPad + i * lineHeight,
 				"dominant-baseline": "hanging",
@@ -2569,7 +2569,7 @@ function Plot(container, options) {
 		// Draw series in reverse order, from back to front
 		lastDrawnBars.clear();
 		for (let i = seriesList.length - 1; i >= 0; i--) {
-			const series = seriesList[i];
+			let series = seriesList[i];
 			if (series.hidden)
 				continue;
 			if (isNaN(getY(0, series.secondary)))
@@ -2591,22 +2591,22 @@ function Plot(container, options) {
 	function drawBarSeries(series, updatedTimes) {
 		let intervalWidth;
 		if (useMonthInterval) {
-			const intervalMonths = barInterval / (30 * 86400);
+			let intervalMonths = barInterval / (30 * 86400);
 			let myTimeSpanMonths = timeSpanMonths;
 			if (!myTimeSpanMonths) {
-				const minTimeMonths = timeMillisecondsToMonths(minTime.getTime());
-				const maxTimeMonths = timeMillisecondsToMonths(maxTime.getTime());
+				let minTimeMonths = timeMillisecondsToMonths(minTime.getTime());
+				let maxTimeMonths = timeMillisecondsToMonths(maxTime.getTime());
 				myTimeSpanMonths = maxTimeMonths - minTimeMonths;
 			}
 			intervalWidth = intervalMonths / myTimeSpanMonths * dataWidth * 0.8;
 		}
 		else {
-			const now = new Date();   // No synchronized time required
+			let now = new Date();   // No synchronized time required
 			intervalWidth = (getX(now) - getX(new Date(now.getTime() - barInterval * 1000))) * 0.8;
 		}
 		// If bars are getting thin (below 9px), keep them all at the same width to look consistent.
 		// (1px is subtracted later, so add it here for the calculation.)
-		const haveMinMaxValues = barSeriesWithMinMaxValues & 1 << series._barIndex;
+		let haveMinMaxValues = barSeriesWithMinMaxValues & 1 << series._barIndex;
 		if (intervalWidth / barCount < (9 + 1) / devicePixelRatio) {
 			intervalWidth = dpRound(intervalWidth / barCount) * barCount;
 			// If there are min/max lines, avoid the bar width 4 because the inner bar width
@@ -2620,8 +2620,8 @@ function Plot(container, options) {
 			}
 		}
 
-		const seriesIndex = seriesList.indexOf(series);
-		const layerId = "data" + seriesIndex;
+		let seriesIndex = seriesList.indexOf(series);
+		let layerId = "data" + seriesIndex;
 		let svgParent = svg[layerId];
 
 		if (false && svgParent && updatedTimes) {
@@ -2642,7 +2642,7 @@ function Plot(container, options) {
 			for (let i = 0; i < series._values.length; i++) {
 				let point = series._values[i];
 				console.log("getPointTime:", getPointTime);
-				const pointTime = getPointTime(series, point);
+				let pointTime = getPointTime(series, point);
 				console.log("Point at time", pointTime);
 				if (pointTime && updatedTimes.has(pointTime.getTime())) {
 					console.log("Point at time", pointTime, "should be updated");
@@ -2655,8 +2655,8 @@ function Plot(container, options) {
 						console.log("Bar doesn't exist yet");
 					}
 
-					const [pointValue, pointBaseValue, pointMinValue, pointMaxValue, pointBaseValueSet] = getPointValues(series, point);
-					const d = getPointPath(series, pointTime, pointValue, pointBaseValue, pointMinValue, pointMaxValue, pointBaseValueSet);
+					let [pointValue, pointBaseValue, pointMinValue, pointMaxValue, pointBaseValueSet] = getPointValues(series, point);
+					let d = getPointPath(series, pointTime, pointValue, pointBaseValue, pointMinValue, pointMaxValue, pointBaseValueSet);
 					bar = createBar(series, pointValue < pointBaseValue, d);
 					bar.dataset.time = pointTime.getTime();
 				}
@@ -2679,13 +2679,13 @@ function Plot(container, options) {
 		if (!series._values)
 			return;   // Nothing to do, but the layer was created in order
 
-		const stackBelowSeries = getStackBelowSeries(series);
+		let stackBelowSeries = getStackBelowSeries(series);
 
-		const paintedTimes = new Set();
+		let paintedTimes = new Set();
 		for (let i = 0; i < series._values.length; i++) {
 			let point = series._values[i];
 
-			const pointTime = getPointTime(series, point);
+			let pointTime = getPointTime(series, point);
 			if (!pointTime)
 				continue;   // Not to paint
 			if (paintedTimes.has(pointTime.getTime()))
@@ -2695,14 +2695,14 @@ function Plot(container, options) {
 			let [pointValue, pointBaseValue, pointMinValue, pointMaxValue, pointBaseValueSet] = getPointValues(series, point);
 
 			if (stackSeries && !series.doNotStack) {
-				const baseSum = getStackBaseSum(stackBelowSeries, getOffsetPointTime(series, point.time));
+				let baseSum = getStackBaseSum(stackBelowSeries, getOffsetPointTime(series, point.time));
 				pointValue += baseSum;
 				pointBaseValue = baseSum;
 				pointBaseValueSet = true;
 			}
 
-			const d = getPointPath(series, pointTime, pointValue, pointBaseValue, pointMinValue, pointMaxValue, pointBaseValueSet);
-			const bar = createBar(series, pointValue < pointBaseValue, d);
+			let d = getPointPath(series, pointTime, pointValue, pointBaseValue, pointMinValue, pointMaxValue, pointBaseValueSet);
+			let bar = createBar(series, pointValue < pointBaseValue, d);
 			bar.dataset.time = pointTime.getTime();
 			if (point[series.provisionalValueKey ?? "provisional"])
 				SVG.setAttribute(bar, "opacity", (series.opacity || 1) * 0.5);
@@ -2725,7 +2725,7 @@ function Plot(container, options) {
 
 		function getPointTime(series, point) {
 			if (!point.time) return;
-			const alignedPointTime = barTimeInterval.getOffset(point.time);
+			let alignedPointTime = barTimeInterval.getOffset(point.time);
 			////console.log("point.time:", point.time, "barTimeInterval:", barTimeInterval + "", "alignedPointTime:", alignedPointTime);
 			let pointTime = getOffsetPointTime(series, alignedPointTime);
 			if (!pointTime)
@@ -2734,14 +2734,14 @@ function Plot(container, options) {
 		}
 
 		function getPointValues(series, point) {
-			const valueKey = series.valueKey ?? "value";
-			const minValueKey = series.minValueKey ?? "min";
-			const maxValueKey = series.maxValueKey ?? "max";
-			const baseValueKey = series.baseValueKey ?? "base";
+			let valueKey = series.valueKey ?? "value";
+			let minValueKey = series.minValueKey ?? "min";
+			let maxValueKey = series.maxValueKey ?? "max";
+			let baseValueKey = series.baseValueKey ?? "base";
 
-			const pointBaseValueSet = isNumber(point[baseValueKey]);
-			const pointValue = isNumber(point[valueKey]) ? mirrorValue(series, point[valueKey]) : null;
-			const pointBaseValue = pointBaseValueSet ? mirrorValue(series, point[baseValueKey]) : series.secondary ? baseValue2 : baseValue;
+			let pointBaseValueSet = isNumber(point[baseValueKey]);
+			let pointValue = isNumber(point[valueKey]) ? mirrorValue(series, point[valueKey]) : null;
+			let pointBaseValue = pointBaseValueSet ? mirrorValue(series, point[baseValueKey]) : series.secondary ? baseValue2 : baseValue;
 			let [pointMinValue, pointMaxValue] = mirrorMinMax(series, point[minValueKey], point[maxValueKey]);
 			if (!isNumber(pointMinValue))
 				pointMinValue = pointValue;
@@ -2752,21 +2752,21 @@ function Plot(container, options) {
 		}
 
 		function getPointPath(series, pointTime, pointValue, pointBaseValue, pointMinValue, pointMaxValue, pointBaseValueSet) {
-			const centerX = getX(pointTime) + 1;
-			const intervalLeft = centerX - intervalWidth / 2;
-			const barIndex = (stackSeries && !series.doNotStack) || overlapBars ? 0 : series._barIndex;
+			let centerX = getX(pointTime) + 1;
+			let intervalLeft = centerX - intervalWidth / 2;
+			let barIndex = (stackSeries && !series.doNotStack) || overlapBars ? 0 : series._barIndex;
 			let x0 = intervalLeft + ((barCount - barIndex - 1) / barCount) * intervalWidth;
 			let x1 = intervalLeft + ((barCount - barIndex) / barCount) * intervalWidth - 1;
 			let rx0 = dpRound(x0);
 			let rx1 = dpRound(x1);
 			// Make sure a bar is at least 1 or 3 device pixels wide to keep it visible
-			const minBarWidth = haveMinMaxValues ? 3 : 1;
+			let minBarWidth = haveMinMaxValues ? 3 : 1;
 			if (rx1 - rx0 < minBarWidth / devicePixelRatio)
 				rx1 = rx0 + minBarWidth / devicePixelRatio;
 			let y0 = dpRound(getY(pointBaseValue, series.secondary));
 			let y1 = dpRound(getY(pointValue, series.secondary));
 			if (y1 < y0) {
-				const t = y0;
+				let t = y0;
 				y0 = y1;
 				y1 = t;
 			}
@@ -2785,8 +2785,8 @@ function Plot(container, options) {
 					y1 += offset - halfOffset;
 				}
 			}
-			const barWidth = x1 - x0;
-			const lineWidth = series.lineWidth || 0;
+			let barWidth = x1 - x0;
+			let lineWidth = series.lineWidth || 0;
 			let d = "M " + (rx0 + lineWidth / 2) + "," + (y0 + lineWidth / 2) +
 				" L " + (rx1 - lineWidth / 2) + "," + (y0 + lineWidth / 2) +
 				" L " + (rx1 - lineWidth / 2) + "," + (y1 - lineWidth / 2) +
@@ -2832,7 +2832,7 @@ function Plot(container, options) {
 			if (series.negativeColor && isNegativeValue)
 				color = selectColor(series.negativeColor);
 
-			const bar = SVG.create("path", svgParent, null, {
+			let bar = SVG.create("path", svgParent, null, {
 				"d": d,
 				"stroke": series.lineColor || "none",
 				"stroke-width": series.lineWidth || 0,
@@ -2846,8 +2846,8 @@ function Plot(container, options) {
 	}
 
 	function drawLineSeries(series) {
-		const seriesIndex = seriesList.indexOf(series);
-		const layerId = "data" + seriesIndex;
+		let seriesIndex = seriesList.indexOf(series);
+		let layerId = "data" + seriesIndex;
 		let svgParent = svg[layerId] = SVG.create("g", svg.data, svg[layerId], {
 			"data-label": series.label   // Debugging help
 		});
@@ -2882,7 +2882,7 @@ function Plot(container, options) {
 				break;
 		}
 
-		const stackBelowSeries = getStackBelowSeries(series);
+		let stackBelowSeries = getStackBelowSeries(series);
 
 		for (let point of series._values) {
 			let pointTime = getOffsetPointTime(series, point.time);
@@ -2897,9 +2897,9 @@ function Plot(container, options) {
 				maxPoints.length = 0;
 			}
 
-			const valueKey = series.valueKey ?? "value";
-			const minValueKey = series.minValueKey ?? "min";
-			const maxValueKey = series.maxValueKey ?? "max";
+			let valueKey = series.valueKey ?? "value";
+			let minValueKey = series.minValueKey ?? "min";
+			let maxValueKey = series.maxValueKey ?? "max";
 			let pointValue = isNumber(point[valueKey]) ? mirrorValue(series, point[valueKey]) : null;
 			let [pointMinValue, pointMaxValue] = mirrorMinMax(series, point[minValueKey], point[maxValueKey]);
 			if (!isNumber(pointMinValue))
@@ -2954,7 +2954,7 @@ function Plot(container, options) {
 			// Extend single/last point to line of 5 pixels (but at most an interval's length, and at least 1 pixel) to make it visible
 			if (isNaN(interval))
 				interval = 0;
-			const clamp = (min, val, max) => Math.min(Math.max(val, min), max);
+			let clamp = (min, val, max) => Math.min(Math.max(val, min), max);
 			let x;
 			if (extendLast) {
 				// Extend line to the current time, if not already there or beyond
@@ -2978,9 +2978,9 @@ function Plot(container, options) {
 				}
 			}
 		}
-		const effectiveStacked = stackSeries && !series.doNotStack && (series.secondary ? lineCountSecondary : lineCountPrimary) > 1;
+		let effectiveStacked = stackSeries && !series.doNotStack && (series.secondary ? lineCountSecondary : lineCountPrimary) > 1;
 		if (series.filled || effectiveStacked) {
-			const yBase = getY(series.secondary ? baseValue2 : baseValue, series.secondary);
+			let yBase = getY(series.secondary ? baseValue2 : baseValue, series.secondary);
 
 			// TODO: finish this; create gradient further up (once, not for each line segment), test with different scales, also use for bars
 			//let seriesNum = seriesList.indexOf(series);
@@ -3033,7 +3033,7 @@ function Plot(container, options) {
 		}
 		if (effectiveStacked) {
 			// Stacked lines are fully filled, no transparency, no outline needed
-			const haveStackAboveSeries = seriesList.some(s => s._lineIndex >= 0 && s._lineIndex < series._lineIndex && !!s.mirror === !!series.mirror);
+			let haveStackAboveSeries = seriesList.some(s => s._lineIndex >= 0 && s._lineIndex < series._lineIndex && !!s.mirror === !!series.mirror);
 			if (haveStackAboveSeries) {
 				// Draw a thin white line between the series, similar to the gap between pie chart segments
 				SVG.create("path", svgParent, null, {
@@ -3208,7 +3208,7 @@ function Plot(container, options) {
 	// a (array): The complete array of points coordinates.
 	// Returns: (string) 'C x2,y2 x1,y1 x,y': SVG cubic bezier path command.
 	function bezierCommand(point, i, a) {
-		const curve = point => "C " +
+		let curve = point => "C " +
 			round((2 * bezier_prev2[0] + bezier_prev1[0]) / 3) + "," + round((2 * bezier_prev2[1] + bezier_prev1[1]) / 3) + " " +
 			round((bezier_prev2[0] + 2 * bezier_prev1[0]) / 3) + "," + round((bezier_prev2[1] + 2 * bezier_prev1[1]) / 3) + " " +
 			round((bezier_prev2[0] + 4 * bezier_prev1[0] + point[0]) / 6) + "," + round((bezier_prev2[1] + 4 * bezier_prev1[1] + point[1]) / 6);
@@ -3248,8 +3248,8 @@ function Plot(container, options) {
 	// pointB (array) [x,y]: The second point coordinates.
 	// Returns: (object) { length, angle }: The properties of the line.
 	function lineData(pointA, pointB) {
-		const dx = pointB[0] - pointA[0];
-		const dy = pointB[1] - pointA[1];
+		let dx = pointB[0] - pointA[0];
+		let dy = pointB[1] - pointA[1];
 		return {
 			length: Math.sqrt(Math.pow(dx, 2) + Math.pow(dy, 2)),
 			angle: Math.atan2(dy, dx)
@@ -3266,22 +3266,22 @@ function Plot(container, options) {
 	function controlPoint(current, previous, next, isEnd) {
 		// When 'current' is the first or last point of the array, 'previous' or 'next' don't
 		// exist. Replace with 'current'.
-		const p = previous || current;
-		const n = next || current;
+		let p = previous || current;
+		let n = next || current;
 
 		// The smoothing ratio
 		const smoothing = 0.2;
 
 		// Properties of the opposed-line
-		const o = lineData(p, n);
+		let o = lineData(p, n);
 
 		// If is end-control-point, add PI to the angle to go backward
-		const angle = o.angle + (isEnd ? Math.PI : 0);
-		const length = o.length * smoothing;
+		let angle = o.angle + (isEnd ? Math.PI : 0);
+		let length = o.length * smoothing;
 
 		// The control point position is relative to the current point
-		const x = current[0] + Math.cos(angle) * length;
-		const y = current[1] + Math.sin(angle) * length;
+		let x = current[0] + Math.cos(angle) * length;
+		let y = current[1] + Math.sin(angle) * length;
 
 		return [x, y];
 	}
@@ -3294,10 +3294,10 @@ function Plot(container, options) {
 	// Returns: (string) 'C x2,y2 x1,y1 x,y': SVG cubic bezier path command.
 	function bezierThroughPointsCommand(point, i, a) {
 		// Start control point
-		const [cpsX, cpsY] = controlPoint(a[i - 1], a[i - 2], point);
+		let [cpsX, cpsY] = controlPoint(a[i - 1], a[i - 2], point);
 
 		// End control point
-		const [cpeX, cpeY] = controlPoint(point, a[i - 1], a[i + 1], true);
+		let [cpeX, cpeY] = controlPoint(point, a[i - 1], a[i + 1], true);
 
 		return "C " + round(cpsX) + "," + round(cpsY) + " " + round(cpeX) + "," + round(cpeY) + " " + round(point[0]) + "," + round(point[1]);
 	}
@@ -3306,7 +3306,7 @@ function Plot(container, options) {
 
 	// Draws the cursor at the current pointer position or removes the cursor.
 	function updateCursor() {
-		const cursorOffsetX = padding + valueAxisWidth;
+		let cursorOffsetX = padding + valueAxisWidth;
 		if (!svg.cursor && isSet(pointerX)) {
 			svg.cursor = SVG.create("g", svg.svg, null, {
 				"class": "layer-cursor",
@@ -3323,12 +3323,12 @@ function Plot(container, options) {
 
 		svg.cursor.replaceChildren();
 
-		const pointerTime = getTime(pointerX);
-		const cursors = [];
+		let pointerTime = getTime(pointerX);
+		let cursors = [];
 
 		// Collect all cursor values.
 		for (let i = 0; i < seriesList.length; i++) {
-			const series = seriesList[i];
+			let series = seriesList[i];
 			if (series.hidden || series.inAxis || !series._values)
 				continue;
 			if (isNaN(getY(0, series.secondary)))
@@ -3348,29 +3348,29 @@ function Plot(container, options) {
 			if (!isSet(nearestPoint))
 				continue;
 
-			const valueKey = series.valueKey ?? "value";
-			const baseValueKey = series.baseValueKey ?? "base";
-			const pointBaseValueSet = isNumber(nearestPoint[baseValueKey]);
-			const pointValue = isNumber(nearestPoint[valueKey]) ? nearestPoint[valueKey] : null;
-			const pointBaseValue = pointBaseValueSet ? mirrorValue(series, nearestPoint[baseValueKey]) : series.secondary ? baseValue2 : baseValue;
+			let valueKey = series.valueKey ?? "value";
+			let baseValueKey = series.baseValueKey ?? "base";
+			let pointBaseValueSet = isNumber(nearestPoint[baseValueKey]);
+			let pointValue = isNumber(nearestPoint[valueKey]) ? nearestPoint[valueKey] : null;
+			let pointBaseValue = pointBaseValueSet ? mirrorValue(series, nearestPoint[baseValueKey]) : series.secondary ? baseValue2 : baseValue;
 			if (!isSet(pointValue))
 				continue;
 
 			let layoutPointValue = mirrorValue(series, pointValue);
-			const stackBelowSeries = getStackBelowSeries(series);
+			let stackBelowSeries = getStackBelowSeries(series);
 			if (stackBelowSeries.length > 0)
 				layoutPointValue += getStackBaseSum(stackBelowSeries, nearestPointTime);
 
-			const pointX = Math.max(0, dpRound(getX(nearestPointTime)));
-			const y = getY(layoutPointValue, series.secondary);
+			let pointX = Math.max(0, dpRound(getX(nearestPointTime)));
+			let y = getY(layoutPointValue, series.secondary);
 
-			const valueFormatter = series.secondary ? formatValueForCursor2 : formatValueForCursor;
-			const valueText = valueFormatter ? valueFormatter(pointValue) :
+			let valueFormatter = series.secondary ? formatValueForCursor2 : formatValueForCursor;
+			let valueText = valueFormatter ? valueFormatter(pointValue) :
 				GraphicTools.formatNumber(pointValue, -6, 4);
-			const textWidth = Math.ceil(GraphicTools.getTextWidth(valueText, fontSize, fontFamily))
-			const height = Math.ceil(fontSize * 1.2 / 2) * 2;
+			let textWidth = Math.ceil(GraphicTools.getTextWidth(valueText, fontSize, fontFamily))
+			let height = Math.ceil(fontSize * 1.2 / 2) * 2;
 
-			const isNegativeValue = mirrorValue(series, pointValue) < pointBaseValue;
+			let isNegativeValue = mirrorValue(series, pointValue) < pointBaseValue;
 			let color = selectColor(series.color) || "black";
 			if (series.negativeColor && isNegativeValue)
 				color = selectColor(series.negativeColor);
@@ -3396,7 +3396,7 @@ function Plot(container, options) {
 
 		// Move the cursor to the closest series point time
 		let x = Math.max(...cursors.map(c => c.pointX));
-		const cursorTime = Math.max(...cursors.map(c => c.pointTime));
+		let cursorTime = Math.max(...cursors.map(c => c.pointTime));
 		SVG.create("line", svg.cursor, null, {
 			"x1": x + 0.5,
 			"y1": 0,
@@ -3409,9 +3409,9 @@ function Plot(container, options) {
 		});
 
 		// Draw cursor time
-		const tickStart = dataHeight + (axisLine ? 1 : 0);
-		const tickEnd = tickStart + axisTickLength;
-		const labelStart = tickEnd + axisTickSpacing;
+		let tickStart = dataHeight + (axisLine ? 1 : 0);
+		let tickEnd = tickStart + axisTickLength;
+		let labelStart = tickEnd + axisTickSpacing;
 
 		let timeStr = cursorTimeFormat(new Date(cursorTime)).replace("|", "");
 		let timeWidth = Math.ceil(GraphicTools.getTextWidth(timeStr, fontSize, fontFamily)) + 2;
@@ -3430,7 +3430,7 @@ function Plot(container, options) {
 			"stroke": "none",
 			"fill": getAxisBackground()
 		});
-		const timeText = SVG.create("text", svg.cursor, null, {
+		let timeText = SVG.create("text", svg.cursor, null, {
 			"x": x,
 			"y": labelStart,
 			"dominant-baseline": "hanging",
@@ -3444,26 +3444,26 @@ function Plot(container, options) {
 
 		// Draw the cursor values
 		for (let cursor of cursors) {
-			const pointX = cursor.pointX;
-			const y = cursor.y;
-			const valueText = cursor.valueText;
-			const textWidth = cursor.textWidth;
-			const height = cursor.height;
-			const color = cursor.color;
+			let pointX = cursor.pointX;
+			let y = cursor.y;
+			let valueText = cursor.valueText;
+			let textWidth = cursor.textWidth;
+			let height = cursor.height;
+			let color = cursor.color;
 
 			let isLeftSide = x / dataWidth >= 0.75;
 			let dx = 0;
 			if (isLeftSide)
 				dx = -6 * 2 - (textWidth + 5);
 
-			const top = dpRound(y - height / 2) - 0.5;
-			const bottom = top + height + 1;
-			const left = pointX + 6 - 0.5 + dx;
-			const right = left + textWidth + 5;
-			const middle = (top + bottom) / 2;
-			const arrowWidth = 5;
-			const arrowHeight = 8;
-			const pathData = isLeftSide ?
+			let top = dpRound(y - height / 2) - 0.5;
+			let bottom = top + height + 1;
+			let left = pointX + 6 - 0.5 + dx;
+			let right = left + textWidth + 5;
+			let middle = (top + bottom) / 2;
+			let arrowWidth = 5;
+			let arrowHeight = 8;
+			let pathData = isLeftSide ?
 				`M${left},${top} L${right},${top} L${right},${middle - arrowHeight / 2} L${right + arrowWidth},${middle} L${right},${middle + arrowHeight / 2} L${right},${bottom} L${left},${bottom} Z` :
 				`M${left},${top} L${right},${top} L${right},${bottom} L${left},${bottom} L${left},${middle + arrowHeight / 2} L${left - arrowWidth},${middle} L${left},${middle - arrowHeight / 2} Z`
 			SVG.create("path", svg.cursor, null, {
@@ -3473,7 +3473,7 @@ function Plot(container, options) {
 				"fill": color,
 				"style": "filter: drop-shadow(0 1px 1px rgb(0, 0, 0, 0.2));"
 			});
-			const labelText = SVG.create("text", svg.cursor, null, {
+			let labelText = SVG.create("text", svg.cursor, null, {
 				"x": pointX + 6 + 2 + dx,
 				"y": dpRound(y + 1),
 				"dominant-baseline": "middle",
@@ -3489,9 +3489,9 @@ function Plot(container, options) {
 	function getX(time) {
 		let r;
 		if (useMonthInterval) {
-			const timeMonths = timeMillisecondsToMonths(time.getTime());
-			const minTimeMonths = timeMillisecondsToMonths(minTime.getTime());
-			const maxTimeMonths = timeMillisecondsToMonths(maxTime.getTime());
+			let timeMonths = timeMillisecondsToMonths(time.getTime());
+			let minTimeMonths = timeMillisecondsToMonths(minTime.getTime());
+			let maxTimeMonths = timeMillisecondsToMonths(maxTime.getTime());
 			r = (timeMonths - minTimeMonths) / (maxTimeMonths - minTimeMonths);
 		}
 		else {
@@ -3508,8 +3508,8 @@ function Plot(container, options) {
 		let r = x / (dataWidth - 1);
 		//r = Math.pow(r, 1 / 2);
 		if (useMonthInterval) {
-			const minTimeMonths = timeMillisecondsToMonths(minTime.getTime());
-			const maxTimeMonths = timeMillisecondsToMonths(maxTime.getTime());
+			let minTimeMonths = timeMillisecondsToMonths(minTime.getTime());
+			let maxTimeMonths = timeMillisecondsToMonths(maxTime.getTime());
 			return timeMonthsToMs((r * (maxTimeMonths - minTimeMonths)) + minTimeMonths);
 		}
 		return new Date((r * (maxTime.getTime() - minTime.getTime())) + minTime.getTime());
@@ -3551,7 +3551,7 @@ function Plot(container, options) {
 		if (series.timeOffset) {
 			if (currentMonth) {
 				// Single aligned month is displayed
-				const monthDiff = currentMonth - (time.getFullYear() * 12 + time.getMonth());
+				let monthDiff = currentMonth - (time.getFullYear() * 12 + time.getMonth());
 				if (monthDiff !== series.timeOffset)
 					return;   // Broke out of month, that's up to another series
 			}
@@ -3582,9 +3582,9 @@ function Plot(container, options) {
 	function getStackBaseSum(stackBelowSeries, pointTime) {
 		let sum = 0;
 		stackBelowSeries.forEach(s => {
-			const otherPoint = s._values?.find(p => getOffsetPointTime(s, p.time)?.getTime() === pointTime?.getTime());
+			let otherPoint = s._values?.find(p => getOffsetPointTime(s, p.time)?.getTime() === pointTime?.getTime());
 			if (otherPoint) {
-				const otherValue = mirrorValue(s, otherPoint[s.valueKey ?? "value"]);
+				let otherValue = mirrorValue(s, otherPoint[s.valueKey ?? "value"]);
 				if (isNumber(otherValue))
 					sum += otherValue;
 			}
@@ -3623,22 +3623,22 @@ function Plot(container, options) {
 
 	// Converts a time in milliseconds to fractional months.
 	function timeMillisecondsToMonths(timeMs) {
-		const date = new Date(timeMs);
-		const year = date.getFullYear();
-		const monthIndex = date.getMonth();
-		const timeMonth = year * 12 + monthIndex;
-		const msInMonth = daysInMonth(year, monthIndex) * 86400 * 1000;
-		const timeMsPart = ((((date.getDate() - 1) * 24 + date.getHours()) * 60 + date.getMinutes()) * 60 + date.getSeconds()) * 1000 + date.getMilliseconds();
+		let date = new Date(timeMs);
+		let year = date.getFullYear();
+		let monthIndex = date.getMonth();
+		let timeMonth = year * 12 + monthIndex;
+		let msInMonth = daysInMonth(year, monthIndex) * 86400 * 1000;
+		let timeMsPart = ((((date.getDate() - 1) * 24 + date.getHours()) * 60 + date.getMinutes()) * 60 + date.getSeconds()) * 1000 + date.getMilliseconds();
 		return timeMonth + timeMsPart / msInMonth;
 	}
 
 	// Converts a time in fractional months to milliseconds.
 	function timeMonthsToMs(timeMonths) {
-		const timeMonth = Math.trunc(timeMonths);
-		const year = Math.trunc(timeMonth / 12);
-		const monthIndex = timeMonth % 12;
-		const msInMonth = daysInMonth(year, monthIndex) * 86400 * 1000;
-		const timeMsPart = Math.round((timeMonths - timeMonth) * msInMonth);
+		let timeMonth = Math.trunc(timeMonths);
+		let year = Math.trunc(timeMonth / 12);
+		let monthIndex = timeMonth % 12;
+		let msInMonth = daysInMonth(year, monthIndex) * 86400 * 1000;
+		let timeMsPart = Math.round((timeMonths - timeMonth) * msInMonth);
 		return new Date(year, monthIndex, 1, 0, 0, 0, timeMsPart);
 	}
 

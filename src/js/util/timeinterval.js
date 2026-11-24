@@ -112,13 +112,13 @@ function TimeInterval(interval, type) {
 		if (count === undefined || count === null)
 			return time;
 
-		const year = time.getFullYear();
-		const month = time.getMonth();
-		const date = time.getDate();
-		const hours = time.getHours();
-		const minutes = time.getMinutes();
-		const seconds = time.getSeconds();
-		const milliseconds = time.getMilliseconds();
+		let year = time.getFullYear();
+		let month = time.getMonth();
+		let date = time.getDate();
+		let hours = time.getHours();
+		let minutes = time.getMinutes();
+		let seconds = time.getSeconds();
+		let milliseconds = time.getMilliseconds();
 
 		if (intervalType === TimeInterval.YEAR) {
 			let newTime = new Date(
@@ -240,9 +240,9 @@ function TimeInterval(interval, type) {
 	this.getTimes = (startTime, endTime, inUtc) => {
 		if (intervalCount === 0)
 			return [];
-		const times = [];
+		let times = [];
 		let offset = 0;
-		const dir = startTime.getTime() <= endTime.getTime() ? 1 : -1;
+		let dir = startTime.getTime() <= endTime.getTime() ? 1 : -1;
 		let time = this.getOffset(startTime, offset, inUtc);
 		if ((time.getTime() - startTime.getTime()) * dir >= 0 &&
 			(time.getTime() - endTime.getTime()) * dir <= 0) {
@@ -271,11 +271,11 @@ function TimeInterval(interval, type) {
 	}
 	else {
 		// No type specified: interpret value in seconds and convert to an optimal type
-		const intervalYears = interval / (360 * 86400);
-		const intervalMonths = interval / (30 * 86400);
-		const intervalDays = interval / 86400;
-		const intervalHours = interval / 3600;
-		const intervalMinutes = interval / 60;
+		let intervalYears = interval / (360 * 86400);
+		let intervalMonths = interval / (30 * 86400);
+		let intervalDays = interval / 86400;
+		let intervalHours = interval / 3600;
+		let intervalMinutes = interval / 60;
 		if (interval === 0) {
 			intervalCount = interval;
 			intervalType = TimeInterval.SECOND;

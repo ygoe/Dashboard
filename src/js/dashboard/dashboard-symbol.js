@@ -24,8 +24,8 @@ let symbolDashboardPlugin = {
 
 		let title, symbol, symbolOptions;
 
-		const createItem = () => {
-			const background = dashboard.setItemBackground(container, item, options);
+		let createItem = () => {
+			let background = dashboard.setItemBackground(container, item, options);
 			let newContainer = container;
 			let href = item.href;
 			if (!href && item.hrefDashboard && dashboard.getDashboardUrlProvider())
@@ -65,8 +65,8 @@ let symbolDashboardPlugin = {
 		};
 		item._resize = () => {
 			dashboard.updateTitle(title, item, options);
-			const newWidth = container.offsetWidth;
-			const newHeight = container.offsetHeight - title.offsetHeight;
+			let newWidth = container.offsetWidth;
+			let newHeight = container.offsetHeight - title.offsetHeight;
 			if (!dashboard.fontsLoaded() || newWidth !== symbolOptions.width || newHeight !== symbolOptions.height) {
 				symbolOptions.width = newWidth;
 				symbolOptions.height = newHeight;
@@ -103,7 +103,7 @@ let symbolDashboardPlugin = {
 
 	// Gets the configured data sources for the item.
 	getDataSources: item => {
-		const dataSources = [];
+		let dataSources = [];
 		if (!item.hidden && item.sourceId) {
 			let dataSource = item._dataSource;
 			if (!dataSource)

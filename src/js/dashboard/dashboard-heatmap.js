@@ -22,12 +22,12 @@ let heatMapDashboardPlugin = {
 
 		let title, heatMap, heatMapOptions;
 
-		const createItem = () => {
-			const background = dashboard.setItemBackground(container, item, options);
+		let createItem = () => {
+			let background = dashboard.setItemBackground(container, item, options);
 			title = dashboard.addTitle(container, item, options);
 
 			// TODO: Add function to extract data to restore in a new options object
-			const data = {};
+			let data = {};
 			if (heatMapOptions) {
 				data._values = heatMapOptions._values;
 				data._shadowValues = heatMapOptions._shadowValues;
@@ -48,7 +48,7 @@ let heatMapDashboardPlugin = {
 
 		item._setOptions = newOptions => {
 			options = newOptions;
-			const background = dashboard.setItemBackground(container, item, options);
+			let background = dashboard.setItemBackground(container, item, options);
 			if (heatMapOptions.padding === undefined)
 				heatMapOptions.padding = background ? 6 : 0;
 			heatMapOptions.currentTimeOverride = options.currentTimeOverride;
@@ -57,8 +57,8 @@ let heatMapDashboardPlugin = {
 		};
 		item._resize = () => {
 			dashboard.updateTitle(title, item, options);
-			const newWidth = container.offsetWidth;
-			const newHeight = container.offsetHeight - title.offsetHeight;
+			let newWidth = container.offsetWidth;
+			let newHeight = container.offsetHeight - title.offsetHeight;
 			if (!dashboard.fontsLoaded() || newWidth !== heatMapOptions.width || newHeight !== heatMapOptions.height) {
 				heatMapOptions.width = newWidth;
 				heatMapOptions.height = newHeight;
@@ -67,7 +67,7 @@ let heatMapDashboardPlugin = {
 			}
 		};
 		heatMap.dashboardLastRedrawTime = 0;
-		const doRedraw = () => {
+		let doRedraw = () => {
 			heatMap.dashboardLastRedrawTime = Date.now();
 			heatMap.redraw();
 		};
@@ -110,7 +110,7 @@ let heatMapDashboardPlugin = {
 
 	// Gets the configured data sources for the item.
 	getDataSources: item => {
-		const dataSources = [];
+		let dataSources = [];
 		if (!item.hidden && item.options && item.options.seriesList && item._heatMap) {
 			for (let series of item.options.seriesList) {
 				if (series.sourceId) {

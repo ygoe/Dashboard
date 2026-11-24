@@ -125,10 +125,10 @@ GraphicTools.blendColor = (color1, color2, ratio) => {
 	color2 = GraphicTools.parseColor(color2);
 	if (ratio === undefined)
 		ratio = color2.length > 3 ? color2[3] : 1;
-	const color = [];
+	let color = [];
 	for (let i = 0; i < 3; i++) {
-		const x1 = color1[i] === 0xff ? 256 : color1[i];
-		const x2 = color2[i] === 0xff ? 256 : color2[i];
+		let x1 = color1[i] === 0xff ? 256 : color1[i];
+		let x2 = color2[i] === 0xff ? 256 : color2[i];
 		color[i] = Math.max(0, Math.min(Math.round(x1 + (x2 - x1) * ratio), 255));
 	}
 	return "#" + color.map(x => x.toString(16).toLowerCase().padStart(2, "0")).join("");
@@ -136,15 +136,15 @@ GraphicTools.blendColor = (color1, color2, ratio) => {
 
 // Returns white or black as suitable for the text color over the background color.
 GraphicTools.getTextColor = background => {
-	const isDark = GraphicTools.isDarkColor(background);
+	let isDark = GraphicTools.isDarkColor(background);
 	return isDark ? "white" : "black";
 };
 
 // Determines whether a color is perceived dark or light.
 GraphicTools.isDarkColor = color => {
-	const [r, g, b] = GraphicTools.parseColor(color);
-	const gray = Math.round(r * 0.3 + g * 0.59 + b * 0.11);
-	const isDark = gray < 144;
+	let [r, g, b] = GraphicTools.parseColor(color);
+	let gray = Math.round(r * 0.3 + g * 0.59 + b * 0.11);
+	let isDark = gray < 144;
 	return isDark;
 };
 
@@ -169,8 +169,8 @@ GraphicTools.getElementBackgroundColor = element => {
 
 // Returns the inverse color with the specified intensity (0: no change ... 1: full inverse, black or white).
 GraphicTools.getInverseColor = (color, intensity) => {
-	const rgb = GraphicTools.parseColor(color);
-	const target = GraphicTools.isDarkColor(rgb) ?
+	let rgb = GraphicTools.parseColor(color);
+	let target = GraphicTools.isDarkColor(rgb) ?
 		[255, 255, 255] :   // Lighten
 		[0, 0, 0];   // Darken
 	return GraphicTools.blendColor(rgb, target, intensity);
@@ -213,7 +213,7 @@ GraphicTools.describeColor = (colorSpec, fbType, isDark) => {
 	if (window.DataColor) {
 		let dc = DataColor.parse(color, fbType, isDark);
 		if (dc) {
-			const types = {
+			let types = {
 				f0: "normal",   // normal
 				f1: "hell",   // light
 				f2: "heller",   // lighter
@@ -237,24 +237,24 @@ GraphicTools.parseColor = color => {
 		return color;
 
 	// Let the browser do the work
-	const div = document.createElement("div");
+	let div = document.createElement("div");
 	div.style.display = "none";
 	document.body.appendChild(div);   // required for getComputedStyle
 	div.style.color = color;
-	const computedColor = getComputedStyle(div).color;
+	let computedColor = getComputedStyle(div).color;
 	div.remove();
-	const match = computedColor.match(/rgba?\(\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)\s*(?:,\s*([0-9.]+)\s*)?\)/);
+	let match = computedColor.match(/rgba?\(\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)\s*(?:,\s*([0-9.]+)\s*)?\)/);
 	if (match) {
-		const r = +match[1];
-		const g = +match[2];
-		const b = +match[3];
-		const a = match[4] !== undefined ? +match[4] : 1;
+		let r = +match[1];
+		let g = +match[2];
+		let b = +match[3];
+		let a = match[4] !== undefined ? +match[4] : 1;
 		return [r, g, b, a];
 	}
 
 	// Browser wasn't in the mood (probably Chrome with a named color), try harder
 	if (!parseColorCanvasContext) {
-		const canvas = document.createElement("canvas");
+		let canvas = document.createElement("canvas");
 		canvas.setAttribute("width", "1");
 		canvas.setAttribute("height", "1");
 		parseColorCanvasContext = canvas.getContext("2d");
@@ -262,11 +262,11 @@ GraphicTools.parseColor = color => {
 	}
 	parseColorCanvasContext.fillStyle = color;
 	parseColorCanvasContext.fillRect(0, 0, 1, 1);
-	const data = parseColorCanvasContext.getImageData(0, 0, 1, 1).data;
-	const r = data[0];
-	const g = data[1];
-	const b = data[2];
-	const a = data[3];
+	let data = parseColorCanvasContext.getImageData(0, 0, 1, 1).data;
+	let r = data[0];
+	let g = data[1];
+	let b = data[2];
+	let a = data[3];
 	return [r, g, b, a / 255];
 	// If this is wrong, the named color probably doesn't exist, but we can't detect it
 };
@@ -281,7 +281,7 @@ GraphicTools.animate = (startValue, endValue, setter, duration) => {
 	}
 
 	const animationDelay = 10;   // 100 fps
-	const animationCount = Math.round(duration / animationDelay);
+	let animationCount = Math.round(duration / animationDelay);
 	let animationPosition = 0;
 	let timeout;
 	animationStep();
@@ -295,7 +295,7 @@ GraphicTools.animate = (startValue, endValue, setter, duration) => {
 
 	function animationStep() {
 		if (++animationPosition <= animationCount) {
-			const r = Math.sin(animationPosition / animationCount * Math.PI / 2);
+			let r = Math.sin(animationPosition / animationCount * Math.PI / 2);
 			setter(startValue + (endValue - startValue) * r);
 			timeout = setTimeout(animationStep, animationDelay);
 		}
@@ -452,10 +452,10 @@ GraphicTools.setLogGridStops = data => {
 	data.formatValueForCursor = valueToString;
 	stops.length = 0;
 
-	const log = value => Math.log(value) / Math.log(logBase);
+	let log = value => Math.log(value) / Math.log(logBase);
 
-	const minLogValue = log(minValue);
-	const maxLogValue = log(maxValue);
+	let minLogValue = log(minValue);
+	let maxLogValue = log(maxValue);
 	let optStops = availSpace / (fontSize * 2);
 	let meanStep = (maxLogValue - minLogValue) / optStops;
 	let step = Math.max(1, Math.round(meanStep));
@@ -789,9 +789,9 @@ GraphicTools.formatText = (text, plain, isDark) => {
 	let pos = 0;
 	let tagStart, tagEnd;
 
-	const encodeHTML = text => plain ? text : text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+	let encodeHTML = text => plain ? text : text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
-	const processTag = tag => {
+	let processTag = tag => {
 		if (plain)
 			return "";
 		tag = tag.trim();
@@ -898,7 +898,7 @@ GraphicTools.avoidCollisions = (boxes, min, max) => {
 		boxes: [boxes[0]],
 		height: boxes[0].height
 	};
-	const clusters = [cluster];
+	let clusters = [cluster];
 	for (let i = 1; i < boxes.length; i++) {
 		if (boxes[i].y - boxes[i].height / 2 < boxes[i - 1].y + boxes[i - 1].height / 2) {
 			// Overlap with previous box: add to current cluster
@@ -1033,16 +1033,16 @@ GraphicTools.getPointerType = () => pointerType;
 GraphicTools.getElementPointerPosition = element => {
 	if (!pointerPosition || !element)
 		return;
-	const [clientX, clientY] = pointerPosition;
-	const rect = element.getBoundingClientRect();
+	let [clientX, clientY] = pointerPosition;
+	let rect = element.getBoundingClientRect();
 	if (clientX < rect.left || clientX >= rect.right || clientY < rect.top || clientY >= rect.bottom)
 		return;   // Also covers an element that is not in the document or not displayed
 	// The element can be scaled by a transform, the computed width is the unscaled one
-	const scale = rect.width / parseFloat(getComputedStyle(element).width);
+	let scale = rect.width / parseFloat(getComputedStyle(element).width);
 	if (!(scale > 0))
 		return;
 	// Another element may cover this one, e.g. a modal dialog or a dropdown menu
-	const topElement = document.elementFromPoint(clientX, clientY);
+	let topElement = document.elementFromPoint(clientX, clientY);
 	if (!topElement || !element.contains(topElement))
 		return;
 	return [(clientX - rect.left) / scale, (clientY - rect.top) / scale];

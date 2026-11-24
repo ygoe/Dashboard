@@ -28,7 +28,7 @@ let imageDashboardPlugin = {
 
 		let title, imageElement, imageContentElement;
 
-		const createItem = () => {
+		let createItem = () => {
 			let newContainer = container;
 			let href = item.href;
 			if (!href && item.hrefDashboard && dashboard.getDashboardUrlProvider())
@@ -46,9 +46,9 @@ let imageDashboardPlugin = {
 				newContainer = a;
 				dashboard.addLinkIcon(newContainer, getComputedStyle(a).color, item, options);
 			}
-			const background = dashboard.setItemBackground(container, item, options);
+			let background = dashboard.setItemBackground(container, item, options);
 			title = dashboard.addTitle(newContainer, item, options);
-			const padding = background ? 6 : 0;
+			let padding = background ? 6 : 0;
 
 			dashboard.initItem(item);
 
@@ -71,7 +71,7 @@ let imageDashboardPlugin = {
 		};
 		createItem();
 
-		const setImage = value => {
+		let setImage = value => {
 			let src;
 			if (item.map && value !== undefined && value !== null) {
 				for (let range of item.map) {
@@ -120,7 +120,7 @@ let imageDashboardPlugin = {
 
 	// Gets the configured data sources for the item.
 	getDataSources: item => {
-		const dataSources = [];
+		let dataSources = [];
 		if (!item.hidden && item.sourceId) {
 			let dataSource = item._dataSource;
 			if (!dataSource)

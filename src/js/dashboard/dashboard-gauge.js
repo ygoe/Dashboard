@@ -23,8 +23,8 @@ let gaugeDashboardPlugin = {
 
 		let title, gauge, gaugeOptions;
 
-		const createItem = () => {
-			const background = dashboard.setItemBackground(container, item, options);
+		let createItem = () => {
+			let background = dashboard.setItemBackground(container, item, options);
 			title = dashboard.addTitle(container, item, options);
 
 			gaugeOptions = Object.assign({}, item.options);
@@ -42,7 +42,7 @@ let gaugeDashboardPlugin = {
 
 		item._setOptions = newOptions => {
 			options = newOptions;
-			const background = dashboard.setItemBackground(container, item, options);
+			let background = dashboard.setItemBackground(container, item, options);
 			if (gaugeOptions.padding === undefined)
 				gaugeOptions.padding = background ? 6 : 0;
 			gaugeOptions.dark = options.dark;
@@ -50,8 +50,8 @@ let gaugeDashboardPlugin = {
 		};
 		item._resize = () => {
 			dashboard.updateTitle(title, item, options);
-			const newWidth = container.offsetWidth;
-			const newHeight = container.offsetHeight - title.offsetHeight;
+			let newWidth = container.offsetWidth;
+			let newHeight = container.offsetHeight - title.offsetHeight;
 			if (!dashboard.fontsLoaded() || newWidth !== gaugeOptions.width || newHeight !== gaugeOptions.height) {
 				gaugeOptions.width = newWidth;
 				gaugeOptions.height = newHeight;
@@ -81,7 +81,7 @@ let gaugeDashboardPlugin = {
 
 	// Gets the configured data sources for the item.
 	getDataSources: item => {
-		const dataSources = [];
+		let dataSources = [];
 		if (!item.hidden && item.sourceId) {
 			let dataSource = item._dataSource;
 			if (!dataSource)

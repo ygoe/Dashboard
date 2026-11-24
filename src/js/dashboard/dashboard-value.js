@@ -45,15 +45,15 @@ let valueDashboardPlugin = {
 
 		let title;
 		let padding;
-		const valueElements = [];
-		const valueValueElements = [];
+		let valueElements = [];
+		let valueValueElements = [];
 
-		const setValue = (el, val) => {
+		let setValue = (el, val) => {
 			// Convert numeric string to number (only basic format)
 			let value = val._value;
 			if (typeof value === "string" &&
 				value.match(/^-?[0-9]*(?:\.[0-9]+)?$/)) {
-				const num = Number(value);
+				let num = Number(value);
 				if (!isNaN(num))
 					value = num;
 			}
@@ -91,7 +91,7 @@ let valueDashboardPlugin = {
 						val._timeFormatCopy = val.timeFormat;
 					}
 					let tf = val._timeFormat;
-					const dateStr = tf(value);
+					let dateStr = tf(value);
 					if (dateStr === "")
 						el.innerHTML = "&nbsp;";
 					else
@@ -129,7 +129,7 @@ let valueDashboardPlugin = {
 				dashboard.flashUpdateIndicator(title);
 		};
 
-		const updateFontSize = (el, size) => {
+		let updateFontSize = (el, size) => {
 			el.parentNode.style.fontSize = size + "rem";
 			let resized = false;
 			let weight = size >= 4 ? 200 : size >= 2 ? 300 : 400;
@@ -140,14 +140,14 @@ let valueDashboardPlugin = {
 			}
 			if (resized) {
 				// Don't immediately use another font weight if scaled down just a bit
-				const newWeight = size >= 3.4 ? 200 : size >= 1.7 ? 300 : 400;
+				let newWeight = size >= 3.4 ? 200 : size >= 1.7 ? 300 : 400;
 				// But never use a thinner font than for the normal size
 				weight = Math.max(weight, newWeight);
 			}
 			el.parentNode.style.fontWeight = weight;
 		};
 
-		const createItem = () => {
+		let createItem = () => {
 			let newContainer = container;
 
 			let href = item.href;
@@ -168,7 +168,7 @@ let valueDashboardPlugin = {
 				dashboard.addLinkIcon(newContainer, getComputedStyle(a).color, item, options);
 				// TODO: Consider dark theme color change
 			}
-			const background = dashboard.setItemBackground(container, item, options);
+			let background = dashboard.setItemBackground(container, item, options);
 			title = dashboard.addTitle(newContainer, item, options);
 			padding = background ? 6 : 0;
 
@@ -177,7 +177,7 @@ let valueDashboardPlugin = {
 			valueElements.length = 0;
 			valueValueElements.length = 0;
 			for (let value of item.values || []) {
-				const valueElement = document.createElement("span");
+				let valueElement = document.createElement("span");
 				valueElement.classList.add("value-content");
 				valueElement.style.display = "block";
 				if (background)
@@ -191,12 +191,12 @@ let valueDashboardPlugin = {
 				valueElements.push(valueElement);
 
 				let size = value.fontSize || 2;
-				const valueContentElement = document.createElement("span");
+				let valueContentElement = document.createElement("span");
 				valueContentElement.style.display = "block";
 				valueContentElement.style.paddingBottom = "0.3em";
 				valueElement.appendChild(valueContentElement);
 
-				const valueContentInnerElement = document.createElement("span");
+				let valueContentInnerElement = document.createElement("span");
 				valueContentInnerElement.style.whiteSpace = "nowrap";
 				valueContentInnerElement.style.fontSize = size + "rem";
 				// Keep line-height unaffected by automatic text size adjustment to avoid layout
@@ -204,13 +204,13 @@ let valueDashboardPlugin = {
 				valueContentInnerElement.style.lineHeight = (size * 1.2) + "rem";
 				valueContentElement.appendChild(valueContentInnerElement);
 
-				const valueValueElement = document.createElement("span");
+				let valueValueElement = document.createElement("span");
 				setValue(valueValueElement, value);
 				valueContentInnerElement.appendChild(valueValueElement);
 				valueValueElements.push(valueValueElement);
 
 				if (value.unit) {
-					const unitElement = document.createElement("span");
+					let unitElement = document.createElement("span");
 					unitElement.style.marginLeft = "0.3em";
 					unitElement.style.fontSize = "0.75em";
 					unitElement.textContent = value.unit;
@@ -244,11 +244,11 @@ let valueDashboardPlugin = {
 
 		item._setOptions = newOptions => {
 			options = newOptions;
-			const background = dashboard.setItemBackground(container, item, options);
+			let background = dashboard.setItemBackground(container, item, options);
 			padding = background ? 6 : 0;
 			valueElements.forEach((e, i) => {
 				e.style.padding = background ? "4px 6px" : "";
-				const value = item.values[i];
+				let value = item.values[i];
 				if (value.color)
 					e.style.color = GraphicTools.selectColor(value.color, "f", options.dark);
 				else
@@ -258,10 +258,10 @@ let valueDashboardPlugin = {
 		item._resize = initial => {
 			dashboard.updateTitle(title, item, options);
 			let valuesHeight = valueElements.map(e => e.offsetHeight).reduce((a, b) => a + b, 0);
-			const freeSpace = container.offsetHeight - 2 * padding - title.offsetHeight - valuesHeight;
-			const gap = freeSpace / (valueElements.length + 1);
+			let freeSpace = container.offsetHeight - 2 * padding - title.offsetHeight - valuesHeight;
+			let gap = freeSpace / (valueElements.length + 1);
 			for (let i = 0; i < valueValueElements.length; i++) {
-				const el = valueValueElements[i];
+				let el = valueValueElements[i];
 				el.parentNode.parentNode.parentNode.style.marginTop = (gap + (i === 0 ? padding : 0)) + "px";
 				if (!initial)
 					updateFontSize(el, item.values[i].fontSize || 2);
@@ -270,7 +270,7 @@ let valueDashboardPlugin = {
 		item._resize(true);
 		item._update = () => {
 			for (let i = 0; i < valueValueElements.length; i++) {
-				const el = valueValueElements[i];
+				let el = valueValueElements[i];
 				if (item.values && i < item.values.length) {
 					setValue(el, item.values[i]);
 				}
@@ -300,7 +300,7 @@ let valueDashboardPlugin = {
 
 	// Gets the configured data sources for the item.
 	getDataSources: item => {
-		const dataSources = [];
+		let dataSources = [];
 		if (!item.hidden && item.values) {
 			for (let value of item.values) {
 				if (value.sourceId) {

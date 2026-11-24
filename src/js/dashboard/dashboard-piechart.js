@@ -23,8 +23,8 @@ let pieChartDashboardPlugin = {
 
 		let title, pieChart, pieChartOptions;
 
-		const createItem = () => {
-			const background = dashboard.setItemBackground(container, item, options);
+		let createItem = () => {
+			let background = dashboard.setItemBackground(container, item, options);
 			title = dashboard.addTitle(container, item, options);
 
 			pieChartOptions = Object.assign({}, item.options);
@@ -42,7 +42,7 @@ let pieChartDashboardPlugin = {
 
 		item._setOptions = newOptions => {
 			options = newOptions;
-			const background = dashboard.setItemBackground(container, item, options);
+			let background = dashboard.setItemBackground(container, item, options);
 			if (pieChartOptions.padding === undefined)
 				pieChartOptions.padding = background ? 6 : 0;
 			pieChartOptions.dark = options.dark;
@@ -50,8 +50,8 @@ let pieChartDashboardPlugin = {
 		};
 		item._resize = () => {
 			dashboard.updateTitle(title, item, options);
-			const newWidth = container.offsetWidth;
-			const newHeight = container.offsetHeight - title.offsetHeight;
+			let newWidth = container.offsetWidth;
+			let newHeight = container.offsetHeight - title.offsetHeight;
 			if (!dashboard.fontsLoaded() || newWidth !== pieChartOptions.width || newHeight !== pieChartOptions.height) {
 				pieChartOptions.width = newWidth;
 				pieChartOptions.height = newHeight;
@@ -60,7 +60,7 @@ let pieChartDashboardPlugin = {
 			}
 		};
 		pieChart.dashboardLastRedrawTime = 0;
-		const doRedraw = () => {
+		let doRedraw = () => {
 			pieChart.dashboardLastRedrawTime = Date.now();
 			pieChart.redraw();
 		};
@@ -100,7 +100,7 @@ let pieChartDashboardPlugin = {
 
 	// Gets the configured data sources for the item.
 	getDataSources: item => {
-		const dataSources = [];
+		let dataSources = [];
 		if (!item.hidden && item.options && item.options.values) {
 			for (let value of item.options.values) {
 				if (value.sourceId) {

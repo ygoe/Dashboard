@@ -22,8 +22,8 @@ let textDashboardPlugin = {
 	addItem: (container, item, options, dashboard) => {
 		container.style.overflow = "hidden";
 
-		const createItem = () => {
-			const background = dashboard.setItemBackground(container, item, options);
+		let createItem = () => {
+			let background = dashboard.setItemBackground(container, item, options);
 
 			let box = document.createElement("div");
 			box.style.position = "absolute";
@@ -82,7 +82,7 @@ let textDashboardPlugin = {
 		};
 		createItem();
 
-		const recreate = () => {
+		let recreate = () => {
 			while (container.firstChild) {
 				container.removeChild(container.lastChild);
 			}

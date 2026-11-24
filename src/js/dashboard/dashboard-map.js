@@ -29,7 +29,7 @@ let mapDashboardPlugin = {
 		container.classList.add("no-frontfire");
 
 		// Create copy of options object
-		const newOptions = Object.assign({}, options, item.overrideOptions, { hideLinkIcons: true });
+		let newOptions = Object.assign({}, options, item.overrideOptions, { hideLinkIcons: true });
 
 		// Create outer border
 		let padding = 0;
@@ -45,7 +45,7 @@ let mapDashboardPlugin = {
 			isNewInnerContainer = true;
 		}
 		innerContainer.classList.add("map-item-inner");
-		const background = GraphicTools.selectColor(item.background, "b", !!options.dark);
+		let background = GraphicTools.selectColor(item.background, "b", !!options.dark);
 		if (background) {
 			container.style.backgroundColor = background;
 			item._effectiveBackground = GraphicTools.blendColor(item._parent._effectiveBackground, background);
@@ -53,7 +53,7 @@ let mapDashboardPlugin = {
 		else {
 			item._effectiveBackground = item._parent._effectiveBackground;
 		}
-		const textColor = GraphicTools.getTextColor(item._effectiveBackground);
+		let textColor = GraphicTools.getTextColor(item._effectiveBackground);
 		if (item.title) {
 			titleBox = document.createElement("div");
 			titleBox.textContent = item.title;
@@ -164,8 +164,8 @@ let mapDashboardPlugin = {
 		};
 		item._onDrag = (draggedItems, x, y) => {
 			if (!map) return;
-			const mapRect = mapContainer.getBoundingClientRect();
-			const point = map.unproject([x - mapRect.left - window.scrollX, y - mapRect.top - window.scrollY]);
+			let mapRect = mapContainer.getBoundingClientRect();
+			let point = map.unproject([x - mapRect.left - window.scrollX, y - mapRect.top - window.scrollY]);
 			draggedItems.forEach(child => {
 				child[itemType + ":lng"] = point.lng;
 				child[itemType + ":lat"] = point.lat;
@@ -182,12 +182,12 @@ let mapDashboardPlugin = {
 		item._initItemProperties = child => {
 			if (!map) return;
 			//console.debug("DashboardMap _initItemProperties child:", child);
-			const mapCenter = map.getCenter();
+			let mapCenter = map.getCenter();
 			child[itemType + ":lng"] = mapCenter.lng;
 			child[itemType + ":lat"] = mapCenter.lat;
 		};
 		item._forgetItem = child => {
-			const node = child._node;
+			let node = child._node;
 			if (node) {
 				node.removeEventListener("pointerdown", markerPointerDown);
 				node.removeEventListener("pointerup", markerPointerUp);
@@ -273,7 +273,7 @@ function createMap(item, mapContainer, newOptions, dashboard) {
 		});
 
 		// Don't show a color outline around the map after tapping on it (Chrome/Android)
-		const noFocusOutlineStyle = "canvas.mapboxgl-canvas:focus { outline: none !important; }";
+		let noFocusOutlineStyle = "canvas.mapboxgl-canvas:focus { outline: none !important; }";
 		let styleElement = document.getElementById("mapbox-focus-style");
 		if (!styleElement) {
 			styleElement = document.createElement("style");
@@ -318,14 +318,14 @@ function fixMapStyles(mapContainer, newOptions) {
 }
 
 function setupMap(item, newOptions, dashboard) {
-	const markerPointerDown = e => {
+	let markerPointerDown = e => {
 		if (item._editMode) {
 			e.stopPropagation();   // Don't trigger this event for parent items/elements also
 			item._isMarkerPointerDown = true;
 			item._map.dragPan.disable();
 		}
 	};
-	const markerPointerUp = e => {
+	let markerPointerUp = e => {
 		if (item._editMode) {
 			item._isMarkerPointerDown = false;
 			item._map.dragPan.enable();
@@ -347,7 +347,7 @@ function setupMap(item, newOptions, dashboard) {
 			if (child.hidden)
 				continue;
 
-			const childIsLayout = dashboard.isLayoutType(child.type);
+			let childIsLayout = dashboard.isLayoutType(child.type);
 			let node, isNewNode = false;
 			if (child._node && !childIsLayout) {
 				node = child._node;
@@ -366,7 +366,7 @@ function setupMap(item, newOptions, dashboard) {
 			node.classList.add("map-item-child");
 			node.style.width = (child[itemType + ":width"] || 50) + "px";
 			node.style.height = (child[itemType + ":height"] || 50) + "px";
-			const tooltip = child[itemType + ":tooltip"];
+			let tooltip = child[itemType + ":tooltip"];
 			if (tooltip)
 				node.setAttribute("title", tooltip);
 			else
@@ -374,7 +374,7 @@ function setupMap(item, newOptions, dashboard) {
 			node.dashboardItem = child;
 			child._node = node;
 
-			const marker = new mapboxgl.Marker({
+			let marker = new mapboxgl.Marker({
 				element: node,
 				rotationAlignment: child[itemType + ":horizonAlignment"] ? 'horizon' : 'viewport',
 			});
@@ -427,15 +427,15 @@ function setupMap(item, newOptions, dashboard) {
 }
 
 async function loadScript(jsURL, cssURL) {
-	const headElement = document.getElementsByTagName("head")[0];
-	const jsPromise = new Promise(resolve => {
-		const scriptElement = document.createElement("script");
+	let headElement = document.getElementsByTagName("head")[0];
+	let jsPromise = new Promise(resolve => {
+		let scriptElement = document.createElement("script");
 		scriptElement.onload = () => resolve();
 		scriptElement.src = jsURL;
 		headElement.appendChild(scriptElement);
 	});
-	const cssPromise = new Promise(resolve => {
-		const styleElement = document.createElement("link");
+	let cssPromise = new Promise(resolve => {
+		let styleElement = document.createElement("link");
 		styleElement.onload = () => resolve();
 		styleElement.rel = "stylesheet";
 		styleElement.href = cssURL;

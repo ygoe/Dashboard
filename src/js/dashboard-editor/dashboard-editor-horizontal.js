@@ -108,7 +108,7 @@ let horizontalDashboardPlugin = {
 				unit: "px",
 				min: 0,
 				defaultValue: (item, dashboard) => {
-					const plugin = dashboard.getPlugin(item.type);
+					let plugin = dashboard.getPlugin(item.type);
 					if (plugin && plugin.itemMinSize)
 						return plugin.itemMinSize[0];
 				},
@@ -139,7 +139,7 @@ let horizontalDashboardPlugin = {
 				unit: "px",
 				min: 0,
 				defaultValue: (item, dashboard) => {
-					const plugin = dashboard.getPlugin(item.type);
+					let plugin = dashboard.getPlugin(item.type);
 					if (plugin && plugin.itemMinSize)
 						return plugin.itemMinSize[1];
 				},
