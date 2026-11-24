@@ -682,7 +682,7 @@ function Rmp1DataManager(dashboard) {
 						pi = topicEntry.values[topicEntry.values.length - 1];
 					}
 				}
-				if (pi && (logTopic && topic == logTopic || logTopic === "*"))
+				if (pi && (logTopic && topic === logTopic || logTopic === "*"))
 					console.log(logFormatTime(pi.time), "topic:", pi.topic, "value:", pi.value, "(now have " + topicEntry.values.length + " values)");
 				let dataObject = source.getDataObject();
 				dataObject[dataValueKey] = pi ? pi[source.valueKey ?? "value"] : undefined;
@@ -786,7 +786,7 @@ function Rmp1DataManager(dashboard) {
 			const topicEntry = topicData.get(topic);
 			const sourcesRange = getTopicSourcesTimeRange(topic);
 			const loadedTime = topicEntry.loadedTime;
-			if (logTopic && topic == logTopic || logTopic === "*")
+			if (logTopic && topic === logTopic || logTopic === "*")
 				console.log("Pruning topic", topic, "from", loadedTime ? logFormatTime(loadedTime) : undefined, "to", logFormatTime(sourcesRange), "+", sourcesRange[2] + "/" + sourcesRange[3]);
 			if (loadedTime && loadedTime[0] && (loadedTime[0] < sourcesRange[0] || !sourcesRange[0] || loadedTime[1] > sourcesRange[1])) {
 				// The loaded time somehow exceeds the data sources' time range
@@ -830,11 +830,11 @@ function Rmp1DataManager(dashboard) {
 					}
 
 					if (oldDeleted || newDeleted) {
-						if (logTopic && topic == logTopic || logTopic === "*")
+						if (logTopic && topic === logTopic || logTopic === "*")
 							console.log("- Deleted", oldDeleted, "old values and", newDeleted, "newer values, now have", values.length, "values");
 					}
 					else {
-						if (logTopic && topic == logTopic || logTopic === "*")
+						if (logTopic && topic === logTopic || logTopic === "*")
 							console.log("- Nothing deleted, now have", values.length, "values");
 					}
 

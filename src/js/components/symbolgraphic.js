@@ -12,13 +12,13 @@ function registerBlinking(item) {
 		document.addEventListener("visibilitychange", onVisibilityChange);
 	}
 	let i = blinkingSymbols.indexOf(item);
-	if (i == -1)
+	if (i === -1)
 		blinkingSymbols.push(item);
 }
 
 function unregisterBlinking(item) {
 	let i = blinkingSymbols.indexOf(item);
-	if (i != -1)
+	if (i !== -1)
 		blinkingSymbols.splice(i, 1);
 	if (blinkInterval && blinkingSymbols.length === 0) {
 		clearInterval(blinkInterval);

@@ -1988,7 +1988,7 @@ function Plot(container, options) {
 			if (gridItem.length === level) {
 				const gridY = dpRound(getY(gridItem[0], sec));
 				if (!isFinite(gridY))
-					continue;   // no value range set (minValue == maxValue == 0)
+					continue;   // no value range set (minValue === maxValue === 0)
 				SVG.create("line", svg["valueGrid" + level], null, {
 					"x1": 0,
 					"y1": gridY + 0.5,
