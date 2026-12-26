@@ -25,7 +25,7 @@ let plotDashboardPlugin = {
 					type: "number",
 					unit: "px",
 					min: 0,
-					defaultValue: 0,
+					defaultValue: (item, dashboard) => dashboard.getDefaultItemPadding(item),
 					getter: Dashboard.defaultPropertyGetter("options", "padding"),
 					setter: Dashboard.defaultPropertySetter("options", "padding")
 				},
@@ -887,7 +887,7 @@ let plotDashboardPlugin = {
 					type: "number",
 					min: 0.1,
 					step: 0.5,
-					defaultValue: 1.5,
+					defaultValue: (series, dashboard) => series.bar ? 0 : 1.5,
 					getter: Dashboard.defaultPropertyGetter("lineWidth"),
 					setter: Dashboard.defaultPropertySetter("lineWidth")
 				},
@@ -1045,9 +1045,15 @@ let plotDashboardPlugin = {
 					min: 0.05,
 					max: 1,
 					step: 0.05,
-					defaultValue: 0.3,
+					defaultValue: (series, dashboard, item) =>
+						isStackedLine(series, item) ?
+							1 :
+							+((series.opacity || 1) * 0.3).toFixed(4),   // Fix rounding errors
 					getter: Dashboard.defaultPropertyGetter("fillOpacity"),
-					setter: Dashboard.defaultPropertySetter("fillOpacity")
+					setter: Dashboard.defaultPropertySetter("fillOpacity"),
+					isInactive: (series, item) =>
+						series.bar || series.inAxis || !series.filled && !isStackedLine(series, item),
+					inactiveDescription: "Inaktiv wenn die Fläche nicht gefüllt ist oder die Datenreihe als Balken oder in der Y-Achse dargestellt wird"
 				},
 				{
 					key: "inAxis",
@@ -1276,5 +1282,15 @@ let plotDashboardPlugin = {
 		}
 	}
 };
+
+// Determines whether a series is drawn as a stacked line, like the plot component does it. Series
+// that are only temporarily hidden through the legend are also counted here.
+function isStackedLine(series, item) {
+	let isLine = s => !s.bar && !s.inAxis;
+	return !!item.options?.stackSeries &&
+		!series.doNotStack &&
+		isLine(series) &&
+		item.options.seriesList.filter(s => isLine(s) && !s.secondary === !series.secondary).length > 1;
+}
 
 Dashboard.addPlugin(plotDashboardPlugin);

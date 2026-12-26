@@ -1316,15 +1316,7 @@ function DashboardEditor(dashboard, editPanel) {
 					type: "number",
 					unit: "px",
 					min: 0,
-					defaultValue: (item, dashboard) => {
-						if (!item._isRootLayout) {
-							for (let parent = item._parent; parent; parent = parent._parent) {
-								if (parent.overrideOptions && parent.overrideOptions.itemSpacing !== undefined)
-									return parent.overrideOptions.itemSpacing;
-							}
-						}
-						return 8;
-					},
+					defaultValue: (item, dashboard) => dashboard.getInheritedOption(item, "itemSpacing"),
 					getter: Dashboard.defaultPropertyGetter("overrideOptions", "itemSpacing"),
 					setter: Dashboard.defaultPropertySetter("overrideOptions", "itemSpacing")
 				});
@@ -1338,18 +1330,7 @@ function DashboardEditor(dashboard, editPanel) {
 					type: "number",
 					unit: "px",
 					min: 0,
-					defaultValue: (item, dashboard) => {
-						if (!item._isRootLayout) {
-							for (let parent = item._parent; parent; parent = parent._parent) {
-								if (parent.overrideOptions && parent.overrideOptions.betweenItemSpacing !== undefined)
-									return parent.overrideOptions.betweenItemSpacing;
-								// Fall back to the more general setting that overrides both
-								if (parent.overrideOptions && parent.overrideOptions.itemSpacing !== undefined)
-									return parent.overrideOptions.itemSpacing;
-							}
-						}
-						return 12;
-					},
+					defaultValue: (item, dashboard) => dashboard.getInheritedOption(item, "betweenItemSpacing"),
 					getter: Dashboard.defaultPropertyGetter("overrideOptions", "betweenItemSpacing"),
 					setter: Dashboard.defaultPropertySetter("overrideOptions", "betweenItemSpacing")
 				});
@@ -1362,15 +1343,8 @@ function DashboardEditor(dashboard, editPanel) {
 					description: "Standard-Hintergrundfarbe der Objekte in diesem und darunterliegenden Layouts",
 					type: "color",
 					allowEmpty: true,
-					defaultValue: (item, dashboard) => {
-						if (!item._isRootLayout) {
-							for (let parent = item._parent; parent; parent = parent._parent) {
-								if (parent.overrideOptions && parent.overrideOptions.defaultItemBackground !== undefined)
-									return parent.overrideOptions.defaultItemBackground;
-							}
-						}
-						return "";
-					},
+					defaultValue: (item, dashboard) =>
+						dashboard.getInheritedOption(item, "defaultItemBackground") ?? "",
 					getter: Dashboard.defaultPropertyGetter("overrideOptions", "defaultItemBackground"),
 					setter: Dashboard.defaultPropertySetter("overrideOptions", "defaultItemBackground")
 				});
@@ -1397,15 +1371,8 @@ function DashboardEditor(dashboard, editPanel) {
 					description: "Hintergrundfarbe des Objekts",
 					type: "color",
 					allowEmpty: true,
-					defaultValue: (item, dashboard) => {
-						if (!item._isRootLayout) {
-							for (let parent = item._parent; parent; parent = parent._parent) {
-								if (parent.overrideOptions && parent.overrideOptions.defaultItemBackground !== undefined)
-									return parent.overrideOptions.defaultItemBackground;
-							}
-						}
-						return "";
-					},
+					defaultValue: (item, dashboard) =>
+						dashboard.getInheritedOption(item, "defaultItemBackground") ?? "",
 					getter: Dashboard.defaultPropertyGetter("background"),
 					setter: Dashboard.defaultPropertySetter("background")
 				});
@@ -2032,11 +1999,13 @@ function DashboardEditor(dashboard, editPanel) {
 
 			let updateToggle = () => {
 				propSetToggle.state(isAnyValueSet(prop));
+				// Setting the state triggers the change event, but the displayed default value must not
+				// be stored
+				updatingToggle = true;
 				toggle.state = getSameValueOrDefault(prop, false, null);
+				updatingToggle = false;
 			};
-			updatingToggle = true;
 			updateToggle();
-			updatingToggle = false;
 			propSetToggle.addHandlers(null, updateToggle);
 			return el;
 		}
@@ -2247,7 +2216,8 @@ function DashboardEditor(dashboard, editPanel) {
 	// Determines the real default value of a property for a specific item.
 	function getDefaultValue(prop, item) {
 		if (typeof prop.defaultValue === "function") {
-			return prop.defaultValue(item, dashboard);
+			// For a sub-object, also pass the objects that contain it, starting with the closest one
+			return prop.defaultValue(item, dashboard, ...parentObjects.slice(1));
 		}
 		return prop.defaultValue;
 	}

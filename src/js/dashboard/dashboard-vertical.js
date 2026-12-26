@@ -218,7 +218,7 @@ let verticalDashboardPlugin = {
 
 			let gapOffset = 0;
 			if (!firstChild)
-				gapOffset = (newOptions.betweenItemSpacing ?? newOptions.itemSpacing) / 2;
+				gapOffset = newOptions.betweenItemSpacing / 2;
 			gapElement = document.createElement("div");
 			gapElement.classList.add("dashboard-drop-gap");
 			gapElement.style.top = gapOffset + "px";
@@ -246,7 +246,7 @@ let verticalDashboardPlugin = {
 			node.classList.add("vertical-item-child");
 			node.style.position = "relative";
 			if (!firstChild)
-				node.style.marginTop = (newOptions.betweenItemSpacing ?? newOptions.itemSpacing) + "px";
+				node.style.marginTop = newOptions.betweenItemSpacing + "px";
 			else
 				node.style.marginTop = "";
 			if (item._isRootLayout && options.dashboardWidth)

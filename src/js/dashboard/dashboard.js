@@ -96,7 +96,20 @@ function Dashboard(container, rootLayout, options) {
 	// not contain any layout items.
 	this.getVisibleContentItems = () => getVisibleContentItems(rootLayout);
 
-	// Sets new options.
+	// Gets the current dashboard options including default values, without considering the options
+	// that are overridden by any layout.
+	this.getBaseOptions = getBaseOptions;
+
+	// Gets the padding of a chart or symbol item if its padding option is unset.
+	this.getDefaultItemPadding = getDefaultItemPadding;
+
+	// Gets the value of a dashboard option that applies to an item if it does not override the
+	// option itself. It comes from the closest parent layout that overrides it, or from the
+	// dashboard options.
+	this.getInheritedOption = getInheritedOption;
+
+	// Sets new options. If unset, the current options are applied again, which also considers changed
+	// options in the root layout.
 	this.setOptions = newOptions => {
 		applyOptions(newOptions);
 	};
@@ -593,16 +606,47 @@ function Dashboard(container, rootLayout, options) {
 
 	// ==================== Private functions ====================
 
+	// Returns a copy of the current options object with default values for unset options.
+	function getBaseOptions() {
+		return Object.assign({}, options, {
+			itemSpacing: checkPositiveNumber(options.itemSpacing, 8),
+			betweenItemSpacing: checkPositiveNumber(options.betweenItemSpacing, 12)
+		});
+	}
+
+	// Returns the default padding of an item, which must match what the item plugins use.
+	function getDefaultItemPadding(item) {
+		let background = getItemBackground(item, {
+			dark: rootOptions.dark,
+			defaultItemBackground: getInheritedOption(item, "defaultItemBackground")
+		});
+		return background ? 6 : 0;
+	}
+
+	function getInheritedOption(item, key) {
+		for (let parent = item._parent; parent; parent = parent._parent) {
+			let value = parent.overrideOptions?.[key];
+			if (value !== undefined)
+				return value;
+		}
+		return getBaseOptions()[key];
+	}
+
 	function applyOptions(newOptions) {
-		if (!newOptions)
+		// Remember the options to apply them again when called without new options
+		if (newOptions)
+			options = newOptions;
+		else
 			newOptions = options;
 
-		// Create copy of options object
-		rootOptions = Object.assign({}, newOptions, rootLayout.overrideOptions);
+		let baseOptions = getBaseOptions();
+		rootOptions = Object.assign({}, baseOptions, rootLayout.overrideOptions);
 
-		// Set initial values for options
-		rootOptions.itemSpacing = checkPositiveNumber(rootOptions.itemSpacing, 8);
-		rootOptions.betweenItemSpacing = checkPositiveNumber(rootOptions.betweenItemSpacing, 12);
+		// Replace invalid values from the root layout
+		rootOptions.itemSpacing =
+			checkPositiveNumber(rootOptions.itemSpacing, baseOptions.itemSpacing);
+		rootOptions.betweenItemSpacing =
+			checkPositiveNumber(rootOptions.betweenItemSpacing, baseOptions.betweenItemSpacing);
 
 		// Check global dashboard options (cannot be overridden by the layout)
 		rootOptions.dashboardWidth = checkPositiveNumber(newOptions.dashboardWidth, 0);

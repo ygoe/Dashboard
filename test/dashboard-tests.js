@@ -156,6 +156,20 @@ describe("addRelayoutHandler", () => {
 	});
 });
 
+describe("getBaseOptions", () => {
+	test("returns the options without the overrides of the root layout", async ({ container }) => {
+		await runWithDashboard(container, [], { itemSpacing: 5 }, dashboard => {
+			dashboard.getRootLayout().overrideOptions = { itemSpacing: 20 };
+			dashboard.setOptions();
+
+			let options = dashboard.getBaseOptions();
+
+			assert.equal(options.itemSpacing, 5, "set option");
+			assert.equal(options.betweenItemSpacing, 12, "default value of an unset option");
+		});
+	});
+});
+
 describe("getItemUrl", () => {
 	for (let [title, item, expected] of [
 		["returns the link of an item", { href: "page.html" }, "page.html"],
@@ -244,6 +258,17 @@ describe("remove", () => {
 			assert.deepEqual(removedItems, ["a", "b"]);
 		});
 	}
+});
+
+describe("setOptions", () => {
+	test("applies the last options again when called without options", async ({ container }) => {
+		await runWithDashboard(container, [], { dark: false }, dashboard => {
+			dashboard.setOptions({ dark: true });
+			dashboard.setOptions();
+
+			assert.equal(dashboard.isDark(), true);
+		});
+	});
 });
 
 describe("setRootLayout", () => {

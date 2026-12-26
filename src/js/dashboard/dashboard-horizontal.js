@@ -82,7 +82,7 @@ let horizontalDashboardPlugin = {
 		container.appendChild(innerContainer);
 
 		let firstRow = true;
-		let betweenItemSpacing = newOptions.betweenItemSpacing ?? newOptions.itemSpacing;
+		let betweenItemSpacing = newOptions.betweenItemSpacing;
 		do {
 			// Create a new row
 			let row = document.createElement("div");

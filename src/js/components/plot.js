@@ -76,10 +76,10 @@ let nextPlotNum = 1;
 //   - lineColor: The line color of the bars.
 //   - negativeColor: The line/bar color of the series for areas below the base value.
 //   - opacity: The opacity of the line or bar of the series. Default: 1.
-//   - fillOpacity: The opacity of the fill area. Default: 0.3.
+//   - fillOpacity: The opacity of the fill area. Default: 1 for stacked lines, otherwise 0.3 times the opacity.
 //   - filled: Indicates whether the area of the series is filled with color.
 //   - lineType: The line type. Supported values: "step", "smooth". Default: linear.
-//   - lineWidth: The line width in pixels.
+//   - lineWidth: The line width in pixels. Default: 1.5 for lines, 0 for bars.
 //   - dashArray: A space-separated list of lengths of dashes and gaps used to paint the line.
 //   - bar: Indicates whether the series is displayed with bars instead of a line.
 //   - minBarLength: The minimum width of a bar to keep it visible, in pixels.

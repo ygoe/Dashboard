@@ -42,7 +42,7 @@ let heatMapDashboardPlugin = {
 					type: "number",
 					unit: "px",
 					min: 0,
-					defaultValue: 0,
+					defaultValue: (item, dashboard) => dashboard.getDefaultItemPadding(item),
 					getter: Dashboard.defaultPropertyGetter("options", "padding"),
 					setter: Dashboard.defaultPropertySetter("options", "padding")
 				},
