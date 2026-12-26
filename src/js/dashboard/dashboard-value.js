@@ -150,9 +150,7 @@ let valueDashboardPlugin = {
 		let createItem = () => {
 			let newContainer = container;
 
-			let href = item.href;
-			if (!href && item.hrefDashboard && dashboard.getDashboardUrlProvider())
-				href = dashboard.getDashboardUrlProvider()(item.hrefDashboard);
+			let href = dashboard.getItemUrl(item);
 			if (href) {
 				container.style.display = "flex";
 				container.style.flexDirection = "column";

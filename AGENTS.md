@@ -95,7 +95,7 @@ The dashboard core is data-agnostic. A **data manager** bridges items to a live 
 - **UI strings are German** (`name`/`description` in editor property descriptors, button labels in the test harness). Match the existing language when adding editor-facing text.
 - **Type-scoped item keys** use a `prefix:key` form so the same property can vary per parent layout type, e.g. `vertical:viewHeight`, `horizontal:minWidth`. Layout-type keys are validated against the layout plugin during `cleanJSON`.
 - Print/preview is a first-class mode: `dashboard-vertical.js` contains the page-pagination logic for printing (A4, headers/footers, scaling). Changes to vertical layout must keep print mode working.
-- License header (BSD-style, "Copyright (c) ... Yves Goergen") tops each entry file.
+- A short license header (MIT, "Copyright (c) ... Yves Goergen") tops each entry file. The full text is in `LICENSE`.
 - `.local/` (design sources, notes) is gitignored. `.local/Katmai-Anpassungen.txt` tracks migration steps required in the consuming Katmai app on the next dashboard upgrade — consult it when making breaking API/naming changes.
 
 ## JavaScript coding guidelines
@@ -149,7 +149,7 @@ The dashboard core is data-agnostic. A **data manager** bridges items to a live 
 - Keep lines within 100 chars, counting a tab as 4 columns. Go past that only where a break would hurt readability or deviate from similar lines nearby, and rarely past 120.
 - When wrapping calls, either move all call arguments together on the next line, or move each argument on its own line. Never place more than one argument in a line where all arguments span multiple lines. When wrapping arguments, always wrap the first argument and don't keep it on the line with the method name. Only deviate from this rule for groups of adjacent short arguments that belong together, e.g. coordinates with x and y, or maps with key and value, and where the line length limit is not exceeded.
 - Prefer early returns over nested conditions: handle invalid and trivial cases first and keep the main path at the lowest indentation level.
-- Files use CRLF line endings unless LF endings are necessary (e.g. for Bash scripts), and `.gitattributes` disables git's line ending normalization, so write new and edited files with CRLF.
+- Files use CRLF line endings unless LF endings are necessary (e.g. for Bash scripts), and `.gitattributes` disables git's line ending normalization, so write new and edited files with CRLF. A tool that can only write LF endings needs a conversion of each file it creates to CRLF, with `unix2dos <file>...` in Git Bash, which keeps UTF-8 without BOM; edits keep a file's existing endings.
 - Files use UTF-8 encoding without BOM.
 
 ## Comment policy

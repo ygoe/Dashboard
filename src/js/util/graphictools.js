@@ -765,6 +765,17 @@ GraphicTools.setGridStops = data => {
 	}
 };
 
+// Determines whether a URL would execute script code when opened as a link.
+GraphicTools.isScriptURL = url => {
+	// Let the browser parse the URL because it ignores whitespace and control characters in the scheme
+	try {
+		return new URL(url, document.baseURI).protocol === "javascript:";
+	}
+	catch {
+		return false;   // Invalid URLs cannot be opened
+	}
+};
+
 // Formats the plain text with simple inline markup to safe HTML.
 //
 // text: The text with markup.
@@ -791,6 +802,8 @@ GraphicTools.formatText = (text, plain, isDark) => {
 
 	let encodeHTML = text => plain ? text : text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
+	let encodeAttribute = text => text.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
+
 	let processTag = tag => {
 		if (plain)
 			return "";
@@ -816,7 +829,13 @@ GraphicTools.formatText = (text, plain, isDark) => {
 		if (match = tag.match(/^s\s+([0-9]+\.?|[0-9]*\.[0-9]+)$/)) return '<span style="font-size: ' + Number(match[1]) + 'em;">';
 		if (match = tag.match(/^\/\s*s$/)) return '</span>';
 		// Hyperlink
-		if (match = tag.match(/^l\s+(.+)$/)) return '<a href="' + match[1] + '">';
+		if (match = tag.match(/^l\s+(.+)$/)) {
+			if (GraphicTools.isScriptURL(match[1])) {
+				console.warn("Ignored script URL in markup tag: <" + tag + ">");
+				return "<a>";
+			}
+			return '<a href="' + encodeAttribute(match[1]) + '">';
+		}
 		if (match = tag.match(/^\/\s*l$/)) return '</a>';
 		console.warn("Ignored unknown markup tag: <" + tag + ">");
 		return "";

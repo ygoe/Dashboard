@@ -222,6 +222,9 @@ function Dashboard(container, rootLayout, options) {
 	// content items and returns the set color.
 	this.setItemBackground = setItemBackground;
 
+	// Gets the URL that an item links to, or undefined if it has no link or a script URL.
+	this.getItemUrl = getItemUrl;
+
 	// Adds a standard link icon element to an item container.
 	this.addLinkIcon = addLinkIcon;
 
@@ -785,6 +788,22 @@ function Dashboard(container, rootLayout, options) {
 			container.classList.toggle("dark", isDark);
 		}
 		return background;
+	}
+
+	// Gets the URL that an item links to, or undefined if it has no link or a script URL.
+	//
+	// item: The item definition that includes the link.
+	function getItemUrl(item) {
+		let url = item.href;
+		if (!url && item.hrefDashboard)
+			url = rootOptions.dashboardUrlProvider?.(item.hrefDashboard);
+		if (!url)
+			return undefined;
+		if (GraphicTools.isScriptURL(url)) {
+			console.warn("Ignored script URL in dashboard item link:", url);
+			return undefined;
+		}
+		return url;
 	}
 
 	// Adds a standard link icon element to an item container.
@@ -1367,6 +1386,8 @@ Dashboard.negatingPropertySetter = function () {
 // Returns the clean JSON definition of an item, including all child items, without any
 // internal/temporary properties. This can be used to duplicate an item or store the entire
 // dashboard layout in a database.
+//
+// This requires the property definitions of the editor plugins and throws an error without them.
 Dashboard.cleanJSON = function (item, space) {
 	let processItem = (item, type, subkey) => {
 		if (!type)
@@ -1376,6 +1397,11 @@ Dashboard.cleanJSON = function (item, space) {
 		let plugin = dashboardPlugins[type];
 		if (!plugin)
 			return;   // Unknown item plugin
+		if (typeof plugin.getProperties !== "function") {
+			throw new Error(
+				`The dashboard item type "${type}" does not define its properties. ` +
+				"Dashboard.cleanJSON requires the dashboard variant with the editor.");
+		}
 		let properties = plugin.getProperties(subkey);
 		let cleanObj = {};
 		// Iterate (and add) object keys in sorted order for a hopefully deterministic JSON result

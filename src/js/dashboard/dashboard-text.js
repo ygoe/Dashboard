@@ -47,9 +47,7 @@ let textDashboardPlugin = {
 
 			let newContainer = box;
 
-			let href = item.href;
-			if (!href && item.hrefDashboard && dashboard.getDashboardUrlProvider())
-				href = dashboard.getDashboardUrlProvider()(item.hrefDashboard);
+			let href = dashboard.getItemUrl(item);
 			if (href) {
 				newContainer.style.alignItems = "stretch";
 				let a = document.createElement("a");

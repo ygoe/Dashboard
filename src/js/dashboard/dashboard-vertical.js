@@ -174,8 +174,7 @@ let verticalDashboardPlugin = {
 			footer.style.zIndex = "100";
 			footer.style.fontSize = "0.8em";
 
-			let footerHtml = "";
-			footerHtml = options.pageFooter;
+			let footerHtml = options.pageFooter || "";
 			if (options.pageFooterRight)
 				footerHtml = "<span style='float: right;'>" + options.pageFooterRight + "</span>" +
 					footerHtml;
