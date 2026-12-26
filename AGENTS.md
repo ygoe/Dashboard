@@ -4,27 +4,27 @@ This file provides guidance to AI agents when working with code in this reposito
 
 ## What this is
 
-A dependency-free, vanilla-JS **dashboard library** that renders configurable, drag-and-drop dashboards into a DOM container. It is consumed as a bundled `<script>` by host applications (Hausgeist, Katmai). There is no framework, no `package.json`, and no npm dependencies in the source — everything is plain ES modules bundled into IIFEs.
+A dependency-free, vanilla-JS **dashboard library** that renders configurable, drag-and-drop dashboards into a DOM container. It is consumed as a bundled `<script>` by host applications (Hausgeist, Katmai). There is no framework, no `package.json`, and no npm dependencies in the source – everything is plain ES modules bundled into IIFEs.
 
 The library has two flavors:
-- **`dashboard`** — read-only rendering (display dashboards).
-- **`dashboard-witheditor`** — rendering plus the visual editor (host pages that let users edit layouts).
+- **`dashboard`** – read-only rendering (display dashboards).
+- **`dashboard-witheditor`** – rendering plus the visual editor (host pages that let users edit layouts).
 
 The editor variant depends on **Frontfire 2** (`F` / `Frontfire`), provided by the host page as a global; the plain `dashboard` variant has no external dependency.
 
 ## Build
 
 The project is built with **MiniWebCompiler** (Yves Goergen's standalone watch-and-compile tool, not an npm package). It reads `miniwebcompiler.json`, which lists the entry files to compile:
-- SCSS entries (`src/css/dashboard.scss`, `src/css/dashboard-witheditor.scss`, `test/css/page.scss`) → compiled + minified CSS in a sibling `build/` directory.
-- JS entries (`src/js/dashboard.js`, `src/js/dashboard-witheditor.js`, `test/js/page.js`) → ES-module `import`s are bundled (Rollup-style) into a single IIFE, written to `build/` as both unminified and `.min.js`.
+- SCSS entries (`src/css/dashboard.scss`, `src/css/dashboard-witheditor.scss`) → compiled + minified CSS in a sibling `build/` directory.
+- JS entries (`src/js/dashboard.js`, `src/js/dashboard-witheditor.js`) → ES-module `import`s are bundled (Rollup-style) into a single IIFE, written to `build/` as both unminified and `.min.js`.
 
-There is no CLI in this repo to invoke directly; MiniWebCompiler watches the listed files and recompiles on save. The committed build output lives in `src/js/build/` and `src/css/build/` — **these are the distributable artifacts** and are checked into git. `miniwebcompiler.cmd` is a local-only post-build hook (gitignored) that copies the output into consuming projects' `wwwroot`.
+There is no CLI in this repo to invoke directly; MiniWebCompiler watches the listed files and recompiles on save. The build output lives in `src/js/build/` and `src/css/build/` – **these are the distributable artifacts**. They are gitignored, so a fresh clone needs a build before the tests, the demo page or a host page can use them. `miniwebcompiler.cmd` is a local-only post-build hook (gitignored) that copies the output into consuming projects' `wwwroot`.
 
 `keepUnminifiedFiles: true` in `miniwebcompiler.json` is why both minified and unminified bundles exist.
 
 ### Bundle directives
 
-The entry JS files (`src/js/dashboard.js`, `src/js/dashboard-witheditor.js`) begin with special comment directives that control the bundler — edit these only deliberately:
+The entry JS files (`src/js/dashboard.js`, `src/js/dashboard-witheditor.js`) begin with special comment directives that control the bundler – edit these only deliberately:
 ```
 /* iife-params(window, document) */     // formal params of the generated IIFE
 /* iife-args(window, document) */       // actual args passed in (Frontfire as F for the editor build)
@@ -33,11 +33,26 @@ The entry JS files (`src/js/dashboard.js`, `src/js/dashboard-witheditor.js`) beg
 ```
 The entry files are pure manifests: an ordered list of `import "./..."` statements. To add a new module to a bundle, add its import here.
 
-## Testing / running
+## Tests
 
-There is no automated test suite. Development is done by opening the HTML pages under `test/` in a browser (e.g. `test/demo.html`, `test/test.html`). The entire `test/` directory is **gitignored** — it is a local harness, not shipped.
+Tests run in a real browser, without any dependencies. The runner is an adapted copy of the one in Frontfire 2. Each suite in `test/` is an HTML page (`*-tests.html`) that can be opened directly and only calls `runTests(libraryName, testFiles)` from `test/test-runner.js`. There is no CI test step.
 
-`test/js/page.js` is the host-page reference implementation: it wires up the `Dashboard`, `DashboardEditor`, theme handling, edit/preview/save buttons, and a `Rmp1DataManager`. It also contains demo-data generators (`demoGenerator` fields on items) so the dashboard animates without a live data connection. When changing the public API, update this file to match.
+- `test/run-tests.cmd` runs all suites in a headless browser and sets the exit code. It uses the first installed browser of Edge, Chrome and Firefox; select one with `-Browser firefox` or use every installed one with `-Browser all`. New `*-tests.html` pages are found automatically.
+- **The build files are tested**, because browsers cannot load the source modules directly. Make sure that MiniWebCompiler has updated them after changing the source. Use `-Min` or add `?min` to the page URL to test the minified files.
+- The API is a small subset of `node:test` and `node:assert`: `describe()`, `test()` and `assert` with `deepEqual`, `equal`, `notEqual`, `ok` and `throws`. Test functions can be async.
+- Tests that need the DOM use the `container` element passed to the test function. Create dashboards with `runWithDashboard()` from `test/test-helpers.js`, which also removes them. Wait for asynchronous effects with `waitUntil()`, not for a fixed time.
+- The tests for DST transitions need a system time zone with Central European Time and fail with a message about that otherwise.
+- `test/lib/frontfire2/` is a copy of the Frontfire 2 release files that the editor needs.
+
+### Fake RMP clients
+
+`test/fake-rmp-client.js` contains `FakeRmp1Client` and `FakeRmp2Client`, which replace the real clients in tests and in the demo. They keep track of the observed topics and serve fixed or generated data, all without a connection. The topic definitions are described at the constructor of `FakeRmpClient`. When a data manager uses another feature of a real client, add it there as well.
+
+`test/datamanager-tests.js` runs the same tests for both data managers. Add new ones for both versions, unless a feature exists in only one of them.
+
+### Demo page
+
+`test/demo.html` shows most item types with generated data, using RMPv2 or with `?rmp=1` RMPv1. `test/demo.js` is the host-page reference implementation: it wires up the `Dashboard`, a data manager, the `DashboardEditor`, theme handling and the print preview. When changing the public API, update this file to match.
 
 ## Architecture
 
@@ -46,10 +61,10 @@ There is no automated test suite. Development is done by opening the HTML pages 
 `src/js/dashboard/dashboard.js` defines the `Dashboard` constructor and a module-private `dashboardPlugins` map. Every item type (layout or content) is a **plugin** registered via `Dashboard.addPlugin(plugin)`. `addPlugin` merges into an existing plugin of the same `type` if present, so the editor build can extend a rendering plugin with editor-only properties using the same `type` string.
 
 Each rendering plugin (`src/js/dashboard/dashboard-*.js`) provides:
-- `type` — unique string id.
-- `isLayoutType` — true for containers (`vertical`, `horizontal`).
-- `addItem(container, item, options, dashboard)` — builds the DOM and, critically, assigns lifecycle hooks onto the `item` object (see below).
-- `getDataSources(item)` — (content items) returns the data subscriptions the item needs.
+- `type` – unique string id.
+- `isLayoutType` – true for containers (`vertical`, `horizontal`).
+- `addItem(container, item, options, dashboard)` – builds the DOM and, critically, assigns lifecycle hooks onto the `item` object (see below).
+- `getDataSources(item)` – (content items) returns the data subscriptions the item needs.
 - `itemMinSize`, `getLayoutMinWidth(...)`, `iconSVG`, etc.
 
 Each editor plugin (`src/js/dashboard-editor/dashboard-editor-*.js`) re-registers the **same `type`** with `name`, `iconSVG`, and `getProperties(key)` returning the editable property descriptors (with `group`, `getter`, `setter`, `type`, German `name`/`description`). Use `Dashboard.defaultPropertyGetter("path","to","prop")` / `defaultPropertySetter(...)` (and the negating variants) to bind properties to nested item keys.
@@ -59,13 +74,13 @@ To add a new item type: create `src/js/dashboard/dashboard-<type>.js`, add its i
 ### Item lifecycle hooks
 
 An `item` is a plain JSON-serializable object describing one node. During `addItem`, plugins attach underscore-prefixed function/state properties to it. **Any key starting with `_` is runtime-only and must never be persisted** (`Dashboard.cleanJSON` strips them). The conventional hooks (documented in detail at the top of `dashboard.js`):
-- `_node` — the item's DOM element.
-- `_resize()` — layout size changed.
-- `_redraw(recursive)` — full rebuild.
-- `_update()` — data changed; redraw quickly.
-- `_remove()` — detach from document.
-- `_setEditMode(editMode)` / `_releaseItems()` / `_setOptions(opts)` / `_setSystemTimeOffset(ms)` — see core docs.
-- `_parent`, `_effectiveBackground`, `_isRootLayout`, `_singleInRow` — computed state.
+- `_node` – the item's DOM element.
+- `_resize()` – layout size changed.
+- `_redraw(recursive)` – full rebuild.
+- `_update()` – data changed; redraw quickly.
+- `_remove()` – detach from document.
+- `_setEditMode(editMode)` / `_releaseItems()` / `_setOptions(opts)` / `_setSystemTimeOffset(ms)` – see core docs.
+- `_parent`, `_effectiveBackground`, `_isRootLayout`, `_singleInRow` – computed state.
 
 The root layout is always treated as a `vertical` layout. Layout plugins recurse into `item.items`.
 
@@ -73,18 +88,18 @@ The root layout is always treated as a `vertical` layout. Layout plugins recurse
 
 `src/js/components/` holds standalone SVG drawing widgets (`gauge.js`, `plot.js`, `piechart.js`, `heatmap.js`, `symbolgraphic.js`), each publishing a global constructor (`window.Gauge`, etc.) with its own options object. Dashboard item plugins (`dashboard-gauge.js`, etc.) wrap these components, mapping persisted item properties to component options. Keep the component generic and the dashboard plugin responsible for item wiring.
 
-`src/js/util/` holds helpers: `graphictools.js` (`GraphicTools` — color blending/selection, text-color contrast, number/text formatting, font loading, the `SVG` helper), `timeformat.js` (`TimeFormat`), `timeinterval.js` (`TimeInterval`, DST-aware time stepping).
+`src/js/util/` holds helpers: `graphictools.js` (`GraphicTools` – color blending/selection, text-color contrast, number/text formatting, font loading, the `SVG` helper), `timeformat.js` (`TimeFormat`), `timeinterval.js` (`TimeInterval`, DST-aware time stepping).
 
 ### Data flow
 
 The dashboard core is data-agnostic. A **data manager** bridges items to a live source:
-- `src/js/data/rmp1datamanager.js` / `rmp2datamanager.js` — manage RMP (a pub/sub protocol; client provided by the host as `RmpClient`) subscriptions.
+- `src/js/data/rmp1datamanager.js` / `rmp2datamanager.js` – manage RMP (a pub/sub protocol; client provided by the host as `RmpClient`) subscriptions.
 - The dashboard exposes `setUpdateDataHandler` / `updateData()`; the data manager registers itself and, on relayout/update, calls each plugin's `getDataSources(item)` to compute the set of topics to subscribe.
 - A data source object has `sourceId` (topic), `valueKey`, `useValueArray` (true = item wants the time-series array, false = only the latest value), and an `update` callback that the manager invokes (typically the item's `_update`) when data arrives.
 
 ### Editor
 
-`src/js/dashboard-editor/dashboard-editor.js` defines `DashboardEditor(dashboard, editPanel)`: a tree of items plus a grouped property panel built from each plugin's `getProperties`. It coordinates selection/highlight with the dashboard core (`highlightItem`, `selectItem`), handles drag-and-drop reordering (the core computes drop gaps and insertion markers — see `addDropGap`, `updateInsertionMarker` in `dashboard.js`), and exposes handler hooks (`setSourceHandler`, `setDashboardHandler`, `setNewItemHandler`, `addChangeHandler`, and their description providers) that the host wires to its own pickers.
+`src/js/dashboard-editor/dashboard-editor.js` defines `DashboardEditor(dashboard, editPanel)`: a tree of items plus a grouped property panel built from each plugin's `getProperties`. It coordinates selection/highlight with the dashboard core (`highlightItem`, `selectItem`), handles drag-and-drop reordering (the core computes drop gaps and insertion markers – see `addDropGap`, `updateInsertionMarker` in `dashboard.js`), and exposes handler hooks (`setSourceHandler`, `setDashboardHandler`, `setNewItemHandler`, `addChangeHandler`, and their description providers) that the host wires to its own pickers.
 
 ### Persistence
 
@@ -92,11 +107,11 @@ The dashboard core is data-agnostic. A **data manager** bridges items to a live 
 
 ## Conventions
 
-- **UI strings are German** (`name`/`description` in editor property descriptors, button labels in the test harness). Match the existing language when adding editor-facing text.
+- **UI strings are German** (`name`/`description` in editor property descriptors, button labels in the demo page). Match the existing language when adding editor-facing text.
 - **Type-scoped item keys** use a `prefix:key` form so the same property can vary per parent layout type, e.g. `vertical:viewHeight`, `horizontal:minWidth`. Layout-type keys are validated against the layout plugin during `cleanJSON`.
 - Print/preview is a first-class mode: `dashboard-vertical.js` contains the page-pagination logic for printing (A4, headers/footers, scaling). Changes to vertical layout must keep print mode working.
 - A short license header (MIT, "Copyright (c) ... Yves Goergen") tops each entry file. The full text is in `LICENSE`.
-- `.local/` (design sources, notes) is gitignored. `.local/Katmai-Anpassungen.txt` tracks migration steps required in the consuming Katmai app on the next dashboard upgrade — consult it when making breaking API/naming changes.
+- `.local/` (design sources, notes) is gitignored. `.local/Katmai-Anpassungen.txt` tracks migration steps required in the consuming Katmai app on the next dashboard upgrade – consult it when making breaking API/naming changes.
 
 ## JavaScript coding guidelines
 
@@ -198,3 +213,34 @@ The dashboard core is data-agnostic. A **data manager** bridges items to a live 
   // key: (string) The setting key.
   function getSettingValue(key) {
   ```
+
+## Test guidelines
+
+How the tests are set up and run is described in the Tests section above.
+
+### Structure and naming
+
+- Group the tests of a method, property or widget in `describe("<name>", ...)`. The test name states the behaviour in lower case and completes a sentence with the group name: `off` > `removes a one-time handler`. The name of a test where something is refused or ignored includes the condition for it (`ignores elements with a negative tabindex`).
+- Each test covers exactly one behaviour: what the code must do on one input or event, with all its required effects, which a test may check with several assertions. Parts that depend on conditions of their own, which could each be varied and tested apart, belong into tests of their own.
+- Variants of one behaviour are rows of an array that a `for` loop turns into one `test` each, with the variant in the test name.
+- Separate arrange, act and assert by blank lines, without comments that name the phases. A sequence of dependent steps, like opening and closing a widget, may stay in one test that checks the state after each step; then separate the steps by blank lines.
+- Pure functions with many input combinations, as in `GraphicTools`, `TimeFormat` and `TimeInterval`, are tested in compact tables instead: one test per method, with one line per case that contains the input, the call, the expected result and a short description of the case.
+
+### Assertions
+
+- Take expected values from the documentation or compute them independently, never from what the code returns. When the code contradicts the documentation, or a value looks wrong, report it as a suspected bug instead of adopting the value.
+- Assert an effect that can be observed from outside, and its content rather than only its presence or number. Assert internal data only where nothing else shows the effect, such as event handlers that a widget must remove from the window or document.
+- Use `assert.equal` or `assert.deepEqual` rather than `assert.ok` with a comparison, so that a failure shows the actual value. Add a message to each assertion if a test has several of them.
+- Before asserting that something asynchronous did not happen, wait for a later effect of the same input that proves that it would have happened by then, not just for some time.
+
+### Test data and shared state
+
+- Keep the setup to what the behaviour needs. Put setup that several tests share into a helper function, but show the values that the expected result depends on in the test itself.
+- A test does not depend on what an earlier test left behind. It creates its own elements in `container`, removes elements that a widget has moved out of it, and restores changed globals (such as `console.warn` or the document language) in `finally`.
+- Plugin registrations cannot be undone, so each test registers its own plugin with a unique `type`. A test with a lasting effect on all others comes last in its file, with a comment that says so.
+
+### When to add tests
+
+- A bugfix comes with a test that fails without the fix.
+- New or changed behaviour of a public member comes with tests, including boundary values, empty collections and other input that the documentation mentions.
+- After changing a script or a test, run the tests and state the result. Before a release, run them with and without `-Min` in all browsers.

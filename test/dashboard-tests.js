@@ -1,0 +1,256 @@
+// Returns those of the expected texts that an item does not display in its SVG drawing.
+function getMissingSvgTexts(item, expectedTexts) {
+	let texts = [...item._node.querySelectorAll("svg text")].map(element => element.textContent);
+	return expectedTexts.filter(text => !texts.includes(text));
+}
+
+// ==================== Item types ====================
+
+describe("gauge item", () => {
+	test("renders the scale with its unit", async ({ container }) => {
+		let options = { unit: "km/h", minValue: 0, maxValue: 100 };
+		let item = { type: "gauge", options, _value: 50 };
+
+		await runWithDashboard(container, [item], {}, () => {
+			assert.deepEqual(getMissingSvgTexts(item, ["0", "100", "km/h"]), []);
+		});
+	});
+});
+
+describe("horizontal layout", () => {
+	test("wraps its items by their minimum width", async ({ container }) => {
+		let items = ["a", "b", "c"].map(content =>
+			({ type: "text", content, "horizontal:minWidth": 300 }));
+		let layout = { type: "horizontal", items };
+
+		await runWithDashboard(container, [layout], { betweenItemSpacing: 8 }, () => {
+			let [first, second, third] = items.map(item => item._node.getBoundingClientRect());
+			assert.equal(second.top, first.top, "vertical position of the second item");
+			assert.equal(second.left - first.right, 8, "space between the first and second item");
+			assert.equal(third.left, first.left, "horizontal position of the third item");
+			assert.equal(third.top - first.bottom, 8, "space between the rows");
+		});
+	});
+});
+
+describe("image item", () => {
+	test("renders the image that the value is mapped to", async ({ container }) => {
+		let map = [{ max: 0, src: "data:,0" }, { min: 1, src: "data:,1" }];
+		let item = { type: "image", map, _value: 1 };
+
+		await runWithDashboard(container, [item], {}, () => {
+			let imageElement = item._node.querySelector(".image-content > span");
+			assert.equal(imageElement.style.backgroundImage, 'url("data:,1")');
+		});
+	});
+});
+
+describe("plot item", () => {
+	test("renders the series label and value axis", async ({ container }) => {
+		let values = [
+			{ time: new Date("2024-07-10 11:30"), value: 0 },
+			{ time: new Date("2024-07-10 11:40"), value: 100 }
+		];
+		let seriesList = [{ label: "Power", color: "red", _values: values }];
+		let item = { type: "plot", options: { timeSpanSeconds: 3600, seriesList } };
+		let options = { currentTimeOverride: new Date("2024-07-10 12:00") };
+
+		await runWithDashboard(container, [item], options, () => {
+			assert.deepEqual(getMissingSvgTexts(item, ["Power", "0", "100"]), []);
+		});
+	});
+});
+
+describe("text item", () => {
+	test("renders its content with markup", async ({ container }) => {
+		let item = { type: "text", content: "a <b>b</b>" };
+
+		await runWithDashboard(container, [item], {}, () => {
+			assert.equal(item._node.querySelector(".text-content").innerHTML, "a <strong>b</strong>");
+		});
+	});
+});
+
+describe("item of an unknown type", () => {
+	test("renders its title and a placeholder", async ({ container }) => {
+		let item = { type: "unknown", title: "Title" };
+		let originalError = console.error;
+		console.error = () => { };
+		try {
+			await runWithDashboard(container, [item], {}, () => {
+				assert.equal(item._node.textContent, "Title?");
+			});
+		}
+		finally {
+			console.error = originalError;
+		}
+	});
+});
+
+describe("value item", () => {
+	test("renders its title and the value with unit and description", async ({ container }) => {
+		let item = {
+			type: "value",
+			title: "Title",
+			values: [{ unit: "km", decimals: 1, description: "today", _value: 1.5 }]
+		};
+
+		await runWithDashboard(container, [item], {}, () => {
+			assert.equal(item._node.textContent, "Title1.5kmtoday");
+		});
+	});
+
+	test("multiplies the value with the factor", async ({ container }) => {
+		let item = { type: "value", values: [{ factor: 0.001, decimals: 1, _value: 1500 }] };
+
+		await runWithDashboard(container, [item], {}, () => {
+			assert.equal(item._node.querySelector(".value-content").textContent, "1.5");
+		});
+	});
+
+	test("renders the text that the value is mapped to", async ({ container }) => {
+		let map = [{ max: 0, text: "off" }, { min: 1, text: "on" }];
+		let item = { type: "value", values: [{ map, _value: 1 }] };
+
+		await runWithDashboard(container, [item], {}, () => {
+			assert.equal(item._node.querySelector(".value-content").textContent, "on");
+		});
+	});
+});
+
+describe("vertical layout", () => {
+	test("stacks its items in full width", async ({ container }) => {
+		let items = [{ type: "text", content: "a" }, { type: "text", content: "b" }];
+
+		await runWithDashboard(container, items, { betweenItemSpacing: 8 }, () => {
+			let [first, second] = items.map(item => item._node.getBoundingClientRect());
+			assert.equal(first.width, container.offsetWidth, "width of the first item");
+			assert.equal(second.width, container.offsetWidth, "width of the second item");
+			assert.equal(second.top - first.bottom, 8, "space between the items");
+		});
+	});
+});
+
+// ==================== Object methods ====================
+
+describe("addRelayoutHandler", () => {
+	test("calls the handler until it is removed", async ({ container }) => {
+		await runWithDashboard(container, [], {}, dashboard => {
+			let count = 0;
+			let handler = () => count++;
+
+			dashboard.addRelayoutHandler(handler);
+			dashboard.relayout();
+			assert.equal(count, 1, "after adding the handler");
+
+			dashboard.removeRelayoutHandler(handler);
+			dashboard.relayout();
+			assert.equal(count, 1, "after removing the handler");
+		});
+	});
+});
+
+describe("getItemUrl", () => {
+	for (let [title, item, expected] of [
+		["returns the link of an item", { href: "page.html" }, "page.html"],
+		["returns the URL of a linked dashboard", { hrefDashboard: "7" }, "dashboards/7"],
+		["ignores a link with a script URL", { href: "javascript:alert(1)" }, undefined],
+		["returns undefined for an item without a link", {}, undefined]
+	]) {
+		test(title, async ({ container }) => {
+			let options = { dashboardUrlProvider: id => "dashboards/" + id };
+
+			await runWithDashboard(container, [], options, dashboard => {
+				assert.equal(dashboard.getItemUrl(item), expected);
+			});
+		});
+	}
+});
+
+describe("getVisibleContentItems", () => {
+	test("returns the content items of all visible layouts", async ({ container }) => {
+		let createItem = content => ({ type: "text", content });
+		let items = [
+			createItem("a"),
+			{ ...createItem("b"), hidden: true },
+			{ type: "horizontal", items: [createItem("c"), createItem("d")] },
+			{ type: "vertical", hidden: true, items: [createItem("e")] }
+		];
+
+		await runWithDashboard(container, items, {}, dashboard => {
+			let itemInfos = dashboard.getVisibleContentItems();
+
+			assert.deepEqual(itemInfos.map(info => info.item.content), ["a", "c", "d"]);
+		});
+	});
+
+	test("returns an empty array for a dashboard without items", async ({ container }) => {
+		await runWithDashboard(container, [], {}, dashboard => {
+			assert.deepEqual(dashboard.getVisibleContentItems(), []);
+		});
+	});
+});
+
+describe("relayout", () => {
+	test("redraws the items with changed options", async ({ container }) => {
+		let item = { type: "text", content: "a", color: "red;blue" };
+
+		await runWithDashboard(container, [item], { dark: false }, dashboard => {
+			dashboard.setOptions({ dark: true });
+			dashboard.relayout(true);
+
+			let textElement = item._node.querySelector(".text-content");
+			assert.equal(getComputedStyle(textElement).color, "rgb(0, 0, 255)");
+		});
+	});
+});
+
+describe("setRootLayout", () => {
+	test("replaces the items", async ({ container }) => {
+		await runWithDashboard(container, [{ type: "text", content: "a" }], {}, dashboard => {
+			dashboard.setRootLayout({ items: [{ type: "text", content: "b" }] });
+
+			assert.equal(container.textContent, "b");
+		});
+	});
+});
+
+// ==================== Static methods ====================
+
+describe("Dashboard.cleanJSON", () => {
+	test("throws an error without the editor", () => {
+		assert.throws(
+			() => Dashboard.cleanJSON({ type: "text", content: "a" }),
+			/requires the dashboard variant with the editor/);
+	});
+});
+
+describe("Dashboard.defaultPropertyGetter", () => {
+	test("returns the value at the path", () => {
+		let getter = Dashboard.defaultPropertyGetter("options", "unit");
+
+		assert.equal(getter({ options: { unit: "W" } }), "W", "existing value");
+		assert.equal(getter({ options: {} }), undefined, "missing value");
+		assert.equal(getter({}), undefined, "missing parent");
+	});
+});
+
+describe("Dashboard.defaultPropertySetter", () => {
+	test("creates missing parents of the value", () => {
+		let setter = Dashboard.defaultPropertySetter("options", "unit");
+		let item = {};
+
+		setter(item, "W");
+
+		assert.deepEqual(item, { options: { unit: "W" } });
+	});
+
+	test("removes the key when setting undefined", () => {
+		let setter = Dashboard.defaultPropertySetter("options", "unit");
+		let item = { options: { unit: "W", minValue: 1 } };
+
+		setter(item, undefined);
+
+		assert.deepEqual(item, { options: { minValue: 1 } });
+	});
+});

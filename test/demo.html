@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de" class="no-transitions">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Dashboard-Demo</title>
+	<link rel="stylesheet" href="lib/frontfire2/frontfire-ui-complete.min.css">
+	<link rel="stylesheet" href="../src/css/build/dashboard-witheditor.min.css">
+	<style>
+		body
+		{
+			display: flex;
+			margin: 0;
+		}
+		aside
+		{
+			position: sticky;
+			top: 0;
+			flex: 0 0 300px;
+			height: 100vh;
+			color: white;
+
+			.dashboard-edit-panel
+			{
+				height: 100%;
+			}
+
+			&:empty
+			{
+				display: none;
+			}
+		}
+		main
+		{
+			flex: 1;
+			min-width: 0;
+			padding: 16px;
+		}
+		header
+		{
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 8px;
+			margin-bottom: 16px;
+
+			h1
+			{
+				flex-grow: 1;
+				margin: 0;
+			}
+		}
+		@media print
+		{
+			aside,
+			header
+			{
+				display: none;
+			}
+			main
+			{
+				padding: 0;
+			}
+		}
+	</style>
+</head>
+
+<body>
+	<aside class="dark"></aside>
+	<main>
+		<header>
+			<h1>Dashboard-Demo</h1>
+			<button type="button" id="version-button"></button>
+			<button type="button" id="pause-button">Pause</button>
+			<button type="button" id="theme-button">Helles/dunkles Design</button>
+			<button type="button" id="preview-button">Druckvorschau</button>
+			<button type="button" id="edit-button">Bearbeiten</button>
+		</header>
+		<div class="dashboard-container">
+			<div id="dashboard"></div>
+		</div>
+	</main>
+
+	<script src="lib/frontfire2/frontfire-ui-complete-singlefile.min.js"></script>
+	<script src="../src/js/build/dashboard-witheditor.js"></script>
+	<script src="fake-rmp-client.js"></script>
+	<script src="demo-layout.js"></script>
+	<script src="demo.js"></script>
+</body>
+</html>

@@ -54,7 +54,7 @@ Some of these may be unexpected:
 
 ## Getting started
 
-The compiled files are part of this repository. There are two variants, use only one of them on a page:
+The compiled files are not included in the repository. There is no release to download yet, so you need to [build them](#building) first. There are two variants, use only one of them on a page:
 
 | Variant | Files | Requires |
 | --- | --- | --- |
@@ -270,15 +270,14 @@ Maps also have the requirements of Mapbox GL JS, including WebGL 2.
 
 ## Building
 
-You only need to build the library if you change its source code. The compiled files in the `build` directories are checked in.
-
 1. Install [Mini Web Compiler](https://github.com/ygoe/MiniWebCompiler) 2.3.0 or newer. It is a Windows application that includes all required build tools.
 2. Add this directory as a project. The files to compile are listed in `miniwebcompiler.json`.
-3. Edit the source files. They are compiled automatically when saved.
+3. Compile all files. The output is written to `src/js/build` and `src/css/build`.
+4. When you edit the source files, they are compiled automatically when saved.
 
 The JavaScript entry files `src/js/dashboard.js` and `src/js/dashboard-witheditor.js` only import the modules to include. The special comments at their top control the bundling. The SCSS files with the same names in `src/css` are the entry files for the stylesheets.
 
-Compile and commit the `build` files together with the source changes. There are no automated tests yet. For the code structure and coding guidelines, see [AGENTS.md](AGENTS.md).
+Run the tests with `test\run-tests.cmd`. They use an installed browser (Edge, Chrome or Firefox). To see a dashboard with simulated live data, open `test/demo.html`. Both load the compiled files, so you have to build them first. For the code structure and coding guidelines, see [AGENTS.md](AGENTS.md).
 
 ## License
 
