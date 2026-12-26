@@ -202,6 +202,13 @@ let verticalDashboardPlugin = {
 			//console.log("headerHeight:", headerHeight, "footerHeight:", footerHeight);
 		};
 
+		let childNodes = [];
+		// Returns the child items that are still in this layout. Their nodes may be inside of
+		// additional elements, for print pages or scaling, so container.children is not sufficient.
+		let getChildItems = () => childNodes
+			.filter(node => container.contains(node))
+			.map(node => node.dashboardItem);
+
 		let firstChild = true;
 		let gapElement;
 		let prevGapChild;
@@ -277,6 +284,7 @@ let verticalDashboardPlugin = {
 			node.dashboardItem = child;
 			child._node = node;
 			child._singleInRow = true;
+			childNodes.push(node);
 
 			if (isNewNode) {
 				dashboard.addItem(node, child, newOptions);
@@ -368,8 +376,8 @@ let verticalDashboardPlugin = {
 			options = newOptions;
 		};
 		item._resize = () => {
-			for (let childNode of container.children) {
-				childNode.dashboardItem?._resize?.();
+			for (let child of getChildItems()) {
+				child._resize?.();
 			}
 		};
 		item._releaseItems = () => {
@@ -380,14 +388,14 @@ let verticalDashboardPlugin = {
 			}
 		};
 		item._remove = () => {
-			for (let childNode of container.children) {
-				childNode.dashboardItem?._remove?.();
+			for (let child of getChildItems()) {
+				child._remove?.();
 			}
 		};
 		item._redraw = recursive => {
 			if (recursive) {
-				for (let childNode of container.children) {
-					childNode.dashboardItem?._redraw?.(recursive);
+				for (let child of getChildItems()) {
+					child._redraw?.(recursive);
 				}
 			}
 			return false;   // Request additional dashboard relayout

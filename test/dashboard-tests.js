@@ -1,3 +1,9 @@
+// The names and dashboard options of layouts that put the items into additional elements.
+let wrappedLayouts = [
+	["the print preview", { printPreview: true }],
+	["a scaled layout", { dashboardWidth: 1600, autoScale: true }]
+];
+
 // Returns those of the expected texts that an item does not display in its SVG drawing.
 function getMissingSvgTexts(item, expectedTexts) {
 	let texts = [...item._node.querySelectorAll("svg text")].map(element => element.textContent);
@@ -203,6 +209,41 @@ describe("relayout", () => {
 			assert.equal(getComputedStyle(textElement).color, "rgb(0, 0, 255)");
 		});
 	});
+
+	for (let [title, layoutOptions] of wrappedLayouts) {
+		test(`redraws the items with changed options in ${title}`, async ({ container }) => {
+			let item = { type: "image", title: "a" };
+			let options = { ...layoutOptions, defaultItemBackground: "white;black" };
+
+			await runWithDashboard(container, [item], options, dashboard => {
+				dashboard.setOptions({ ...options, dark: true });
+				dashboard.relayout(true);
+
+				assert.equal(getComputedStyle(item._node).backgroundColor, "rgb(0, 0, 0)");
+			});
+		});
+	}
+});
+
+describe("remove", () => {
+	for (let [title, layoutOptions] of [["a regular layout", {}], ...wrappedLayouts]) {
+		test(`calls the _remove function of each item in ${title}`, async ({ container }) => {
+			let removedItems = [];
+			let type = "remove test in " + title;
+			Dashboard.addPlugin({
+				type,
+				addItem: (_, item) => item._remove = () => removedItems.push(item.name)
+			});
+			let items = [
+				{ type, name: "a" },
+				{ type: "horizontal", items: [{ type, name: "b" }] }
+			];
+
+			await runWithDashboard(container, items, layoutOptions, () => { });
+
+			assert.deepEqual(removedItems, ["a", "b"]);
+		});
+	}
 });
 
 describe("setRootLayout", () => {

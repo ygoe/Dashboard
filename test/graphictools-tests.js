@@ -48,7 +48,10 @@ describe("formatNumber", () => {
 		assert.equal(format(1.996, 2), "2.00", "rounded to the next integer");
 		assert.equal(format(0.5, -3), "0.5", "automatic decimals");
 		assert.equal(format(2, -3), "2", "automatic decimals of an integer");
+		assert.equal(format(0.01234, 5), "0.01234", "no group separators in the decimal part");
 		assert.equal(format(-1.5, 1), "\u22121.5", "minus sign");
+		assert.equal(format(-123), "\u2212123", "3 negative digits");
+		assert.equal(format(-123456), "\u2212123,456", "6 negative digits");
 		assert.equal(format(12.3456, -3, 3), "12.3", "significant digits");
 		assert.equal(format(undefined), "", "undefined");
 		assert.equal(format(null), "", "null");
@@ -63,6 +66,9 @@ describe("formatNumber", () => {
 			assert.equal(format(0.5, 1), "0,5", "decimal separator");
 			assert.equal(format(1234), "1234", "no group separator for 4 digits");
 			assert.equal(format(12345), "12\u202f345", "group separator for 5 digits");
+			assert.equal(format(-1234), "\u22121234", "no group separator for 4 negative digits");
+			assert.equal(format(-123456), "\u2212123\u202f456", "group separator for 6 negative digits");
+			assert.equal(format(0.01234, 5), "0,012\u202f34", "group separator in the decimal part");
 		}
 		finally {
 			GraphicTools.setNumberFormat();
@@ -161,5 +167,24 @@ describe("setGridStops", () => {
 
 		assert.equal(data.displayUnit, "m³", "unit");
 		assert.deepEqual(data.stops.at(-1), [5000, "5,000"], "last stop");
+	});
+});
+
+describe("setLogGridStops", () => {
+	test("places labels at all powers of the base including the limits", () => {
+		let data = {
+			stops: [],
+			minValue: 1,
+			maxValue: 1000,
+			logBase: 10,
+			availSpace: 200,
+			fontSize: 10
+		};
+
+		GraphicTools.setLogGridStops(data);
+
+		assert.deepEqual(
+			data.stops.filter(stop => stop[1] !== undefined),
+			[[1, "1"], [10, "10"], [100, "100"], [1000, "1,000"]]);
 	});
 });

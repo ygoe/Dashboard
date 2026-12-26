@@ -11,6 +11,8 @@ async function runWithDashboard(container, items, options, callback) {
 	}
 	finally {
 		dashboard.remove();
+		// Set by the print preview
+		document.documentElement.style.overflowX = "";
 	}
 }
 

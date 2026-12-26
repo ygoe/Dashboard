@@ -55,6 +55,9 @@ describe("getOffset", () => {
 		assert.equal(getOffset(TimeInterval.years(10), "2024-07-10 14:37"), "2020-01-01 00:00", "decade");
 		assert.equal(getUtcOffset(TimeInterval.hours(6), "2024-07-10T23:37Z"), "2024-07-10T18:00", "UTC hours");
 		assert.equal(getUtcOffset(TimeInterval.days(), "2024-07-10T23:37Z"), "2024-07-10T00:00", "UTC days");
+		assert.equal(getUtcOffset(TimeInterval.weeks(), "2024-07-10T12:00Z"), "2024-07-08T00:00", "UTC Wednesday");
+		assert.equal(getUtcOffset(TimeInterval.weeks(), "2024-07-14T23:37Z"), "2024-07-08T00:00", "UTC Sunday");
+		assert.equal(getUtcOffset(TimeInterval.weeks(), "2024-07-10T12:00Z", 1), "2024-07-15T00:00", "UTC next week");
 		assert.equal(getUtcOffset(TimeInterval.months(), "2024-07-31T23:37Z", 1), "2024-08-01T00:00", "UTC months");
 		assert.equal(getUtcOffset(TimeInterval.years(), "2024-12-31T23:37Z"), "2024-01-01T00:00", "UTC years");
 	});

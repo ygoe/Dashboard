@@ -371,6 +371,12 @@ function formatNumber(number, decimalDigits, significantDigits) {
 		intStr = number.toFixed(Math.abs(decimalDigits));
 		intStr = intStr.substring(0, intStr.indexOf("."));
 	}
+	// Separate the sign so that it's not counted as a digit when grouping
+	let sign = "";
+	if (intStr.startsWith("-")) {
+		sign = "−";   // MINUS character
+		intStr = intStr.substring(1);
+	}
 	// Insert group separators in the integer part
 	if (groupLength > 0 && intStr.length > groupLength && intStr.length >= minGroupLength) {
 		let groups = [];
@@ -390,8 +396,9 @@ function formatNumber(number, decimalDigits, significantDigits) {
 		number = Math.abs(number) - Math.abs(int);
 		decStr = number.toFixed(-decimalDigits).substring(2).replace(/0+$/, "");
 	}
-	// Insert group separators in the decimal part
-	if (groupLength > 0 && decStr.length > groupLength && decStr.length >= minGroupLength) {
+	// Insert group separators in the decimal part (only spaces, others are not used there)
+	if (groupSeparator.trim() === "" &&
+		groupLength > 0 && decStr.length > groupLength && decStr.length >= minGroupLength) {
 		let groups = [];
 		for (let i = 0; i < decStr.length; i += groupLength) {
 			groups.push(decStr.substring(i, i + groupLength));
@@ -402,7 +409,7 @@ function formatNumber(number, decimalDigits, significantDigits) {
 	if (decStr.length > 0)
 		decStr = decimalSeparator + decStr;
 
-	return intStr.replace(/^-/, "−") + decStr;   // MINUS character
+	return sign + intStr + decStr;
 }
 
 GraphicTools.parseNumber = str => {
@@ -452,7 +459,8 @@ GraphicTools.setLogGridStops = data => {
 	data.formatValueForCursor = valueToString;
 	stops.length = 0;
 
-	let log = value => Math.log(value) / Math.log(logBase);
+	// Fix rounding errors, the logarithm of a power of the base must be an integer
+	let log = value => +(Math.log(value) / Math.log(logBase)).toFixed(12);
 
 	let minLogValue = log(minValue);
 	let maxLogValue = log(maxValue);

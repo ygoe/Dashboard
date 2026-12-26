@@ -81,15 +81,7 @@ function TimeFormat(format) {
 				i += 3;
 				continue;
 			case "zzz":
-				parts.push(date => {
-					let o = date.getTimezoneOffset();
-					let h = Math.trunc(o / 60);
-					let m = ":" + (o % 60 + "").padStart(2, "0");
-					if (h <= -10) return h + m;
-					if (h < 0) return "-0" + (-h) + m;
-					if (h < 10) return "+0" + h + m;
-					return "+" + h + m;
-				});
+				parts.push(date => getOffsetHours(date, 2) + ":" + getOffsetMinutes(date));
 				i += 3;
 				continue;
 		}
@@ -107,7 +99,7 @@ function TimeFormat(format) {
 				i += 2;
 				continue;
 			case "hh":
-				parts.push(date => ((date.getHours() - 1) % 12 + 1 + "").padStart(2, "0"));
+				parts.push(date => ((date.getHours() + 11) % 12 + 1 + "").padStart(2, "0"));
 				i += 2;
 				continue;
 			case "HH":
@@ -143,13 +135,7 @@ function TimeFormat(format) {
 				i += 2;
 				continue;
 			case "zz":
-				parts.push(date => {
-					let h = Math.trunc(date.getTimezoneOffset() / 60);
-					if (h <= -10) return h + "";
-					if (h < 0) return "-0" + (-h);
-					if (h < 10) return "+0" + h;
-					return "+" + h;
-				});
+				parts.push(date => getOffsetHours(date, 2));
 				i += 2;
 				continue;
 		}
@@ -167,7 +153,7 @@ function TimeFormat(format) {
 				i++;
 				continue;
 			case "h":
-				parts.push(date => (date.getHours() - 1) % 12 + 1 + "");
+				parts.push(date => (date.getHours() + 11) % 12 + 1 + "");
 				i++;
 				continue;
 			case "H":
@@ -176,12 +162,9 @@ function TimeFormat(format) {
 				continue;
 			case "K":
 				parts.push(date => {
-					let offset = -date.getTimezoneOffset();   // inverse value
-					if (offset === 0)
+					if (date.getTimezoneOffset() === 0)
 						return "Z";
-					let sign = offset >= 0 ? "+" : "-";
-					offset = Math.abs(offset);
-					return sign + String(offset / 60).padStart(2, "0") + ":" + String(offset % 60).padStart(2, "0");
+					return getOffsetHours(date, 2) + ":" + getOffsetMinutes(date);
 				});
 				i++;
 				continue;
@@ -214,11 +197,7 @@ function TimeFormat(format) {
 				i++;
 				continue;
 			case "z":
-				parts.push(date => {
-					let h = Math.trunc(date.getTimezoneOffset() / 60);
-					if (h < 0) return h + "";
-					return "+" + h;
-				});
+				parts.push(date => getOffsetHours(date, 1));
 				i++;
 				continue;
 			case "'":
@@ -291,6 +270,19 @@ TimeFormat.getLongWeekDays = () => longWeekDays;
 TimeFormat.getShortWeekDays = () => shortWeekDays;
 TimeFormat.getLongMonths = () => longMonths;
 TimeFormat.getShortMonths = () => shortMonths;
+
+// Returns the hours of the UTC offset with a sign and the specified minimum number of digits.
+function getOffsetHours(date, digits) {
+	// Positive values are west of UTC, where the UTC offset is negative
+	let offset = date.getTimezoneOffset();
+	let hours = Math.trunc(Math.abs(offset) / 60);
+	return (offset > 0 ? "-" : "+") + String(hours).padStart(digits, "0");
+}
+
+// Returns the minutes of the UTC offset beyond the full hours with 2 digits.
+function getOffsetMinutes(date) {
+	return String(Math.abs(date.getTimezoneOffset()) % 60).padStart(2, "0");
+}
 
 // Source of week calculations: https://weeknumber.net/how-to/javascript
 

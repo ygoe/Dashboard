@@ -74,14 +74,11 @@ function TimeInterval(interval, type) {
 				new Date(Date.UTC(time.getUTCFullYear(), Math.floor(time.getUTCMonth() / intervalCount + count) * intervalCount)) :
 				new Date(time.getFullYear(), Math.floor(time.getMonth() / intervalCount + count) * intervalCount);
 		if (intervalType === TimeInterval.WEEK) {
-			let weekStartTime;
-			for (let i = 0; i >= -7; i--) {
-				weekStartTime = new Date(time.getFullYear(), time.getMonth(), time.getDate() + i);
-				if (weekStartTime.getDay() === weekStart) break;
-			}
+			let weekDay = inUtc ? time.getUTCDay() : time.getDay();
+			let dayOffset = count * intervalCount * 7 - (weekDay - weekStart + 7) % 7;
 			return inUtc ?
-				new Date(Date.UTC(weekStartTime.getUTCFullYear(), weekStartTime.getUTCMonth(), weekStartTime.getUTCDate() + count * intervalCount * 7)) :
-				new Date(weekStartTime.getFullYear(), weekStartTime.getMonth(), weekStartTime.getDate() + count * intervalCount * 7);
+				new Date(Date.UTC(time.getUTCFullYear(), time.getUTCMonth(), time.getUTCDate() + dayOffset)) :
+				new Date(time.getFullYear(), time.getMonth(), time.getDate() + dayOffset);
 		}
 		if (intervalType === TimeInterval.DAY)
 			return inUtc ?

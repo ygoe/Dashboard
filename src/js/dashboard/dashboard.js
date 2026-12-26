@@ -8,7 +8,8 @@ let dashboardPlugins = {};
 // container: The HTML element. TODO: Must be child of a <div class="dashboard-container"> element
 // rootLayout: The root layout item, always a vertical layout (type specification not required).
 // options: Object with the following keys:
-// - itemSpacing: The space between items in a layout in pixels. Default: 8.
+// - itemSpacing: The padding inside layouts that have a background or title, in pixels. Default: 8.
+// - betweenItemSpacing: The space between items in a layout in pixels. Default: 12.
 // - defaultItemBackground: The background for content items where none was defined.
 // - dark: Uses the dark theme for the dashboard. Default: false. Must be connected with the page's dark theme use explicitly.
 // - dashboardWidth: Sets the override width of the dashboard in pixels. Used for layout preview, ignored for print mode. Default: unset.
