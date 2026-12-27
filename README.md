@@ -1,5 +1,7 @@
 # Dashboard
 
+<img src="dashboard.svg" width="96">
+
 A JavaScript library that renders configurable dashboards into a web page, with plots, gauges, heat maps, single values, maps and more. Layouts are plain JSON objects. An optional visual editor lets users arrange and configure dashboards with drag and drop. The library runs entirely in the browser and is included with a `<script>` and a stylesheet, without a framework or package manager.
 
 > **Status:** The library is used in production applications, but there is no stable release yet (version 1.0.0-dev). The API and the layout format may still change.

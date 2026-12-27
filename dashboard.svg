@@ -1,0 +1,7 @@
+<svg viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg">
+	<rect x="0" y="0" width="16" height="16" style="fill:none;"/>
+	<rect x="0" y="0" width="16" height="16" style="fill:#fff;fill-opacity:0.5;"/>
+	<path d="M15,1L15,10L6,10L6,1L15,1ZM15,11L15,15L6,15L6,11L15,11ZM5,1L5,5L1,5L1,1L5,1ZM5,6L5,10L1,10L1,6L5,6ZM5,11L5,15L1,15L1,11L5,11Z"/>
+	<path d="M7,7L9,5L11,7L14,4" style="fill:none;stroke:#fff;stroke-width:1.2px;"/>
+	<path d="M8,13L8,14.5L7,14.5L7,13L8,13ZM10,12.5L10,14.5L9,14.5L9,12.5L10,12.5ZM12,13.5L12,14.5L11,14.5L11,13.5L12,13.5ZM14,11.5L14,14.5L13,14.5L13,11.5L14,11.5Z" style="fill:#fff;"/>
+</svg>

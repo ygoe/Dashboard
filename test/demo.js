@@ -9,7 +9,12 @@ document.documentElement.classList.toggle("dark", isDark);
 let dashboardOptions = {
 	defaultItemBackground: "rgb(0, 0, 0, 0.05);rgb(255, 255, 255, 0.08)",
 	dark: isDark,
-	pageHeader: "<h1 style=\"color: black\">Dashboard-Demo</h1>",
+	// The header height is measured before an image is loaded, so its size must be specified. The
+	// pages are created right before printing, so the image must already be used in the page, too.
+	firstPageHeader:
+		"<img src=\"../dashboard.svg\" width=\"64\" height=\"64\" alt=\"\">" +
+		"<h1 style=\"color: black; margin-top: 10px\">Dashboard-Demo</h1>",
+	pageHeader: "<h1 style=\"color: black; margin-top: 0\">Dashboard-Demo</h1>",
 	pageFooter: "{TIME}",
 	pageFooterRight: "{PAGENO} / {PAGECOUNT}"
 };
