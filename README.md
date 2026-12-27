@@ -6,6 +6,10 @@ A JavaScript library that renders configurable dashboards into a web page, with 
 
 > **Status:** The library is used in production applications, but there is no stable release yet (version 1.0.0-dev). The API and the layout format may still change.
 
+## Screenshot
+
+![Dashboard with single values, a gauge, a traffic light, a weather image, a pie chart, line and bar plots and a heat map](demo.webp)
+
 ## Features
 
 **Layout**
@@ -48,10 +52,9 @@ Some of these may be unexpected:
 - **No storage or server part.** The application loads and saves the layout JSON and manages users and permissions.
 - **No undo in the editor.** The editor changes the layout object directly. To discard changes, the application must restore its last saved layout.
 - **The editor is only available in German.** The map controls are German as well. Number and date formats support German and English and can be customized.
-- **No zooming or panning in plots.** The time span is part of the layout.
+- **No zooming or panning in plots.** The time span is part of the layout. (It's on the to-do list.)
 - **The time axis is the only X axis.** There are no scatter plots or category axes.
 - **Maps require [Mapbox](https://www.mapbox.com/).** You need your own access token, and Mapbox GL JS is loaded from the Mapbox servers when a dashboard contains a map. Nothing is loaded from there otherwise.
-- **No protection against malicious layouts.** Script URLs in links are blocked, but layouts can still link to any website and load images from any address. The page header and footer options are inserted as HTML without any checks. Only load layouts from authors you trust.
 - **Accessibility is limited.** Charts are drawn as SVG without ARIA information or a text alternative.
 
 ## Getting started
@@ -64,6 +67,8 @@ The compiled files are not included in the repository. There is no release to do
 | Display and editor | `src/js/build/dashboard-witheditor.min.js`<br>`src/css/build/dashboard-witheditor.min.css` | [Frontfire 2](https://github.com/ygoe/Frontfire2) |
 
 Unminified files are in the same directories.
+
+The [demo page](#demo) is a complete example of a page with a dashboard, (generated) live data and the editor. Its code is in [demo.html](test/demo.html) and [demo.js](test/demo.js).
 
 ### Showing a dashboard
 
@@ -279,7 +284,27 @@ Maps also have the requirements of Mapbox GL JS, including WebGL 2.
 
 The JavaScript entry files `src/js/dashboard.js` and `src/js/dashboard-witheditor.js` only import the modules to include. The special comments at their top control the bundling. The SCSS files with the same names in `src/css` are the entry files for the stylesheets.
 
-Run the tests with `test\run-tests.cmd`. They use an installed browser (Edge, Chrome or Firefox). To see a dashboard with simulated live data, open `test/demo.html`. Both load the compiled files, so you have to build them first. For the code structure and coding guidelines, see [AGENTS.md](AGENTS.md).
+For the code structure and coding guidelines, see [AGENTS.md](AGENTS.md).
+
+## Demo and tests
+
+The demo page and the tests load the compiled files, so you need to [build them](#building) first. Nothing else is required, all data is simulated in the browser.
+
+### Demo
+
+Open `test/demo.html` in a browser. It shows the dashboard from the screenshot above with live data. You can also try the editor, the dark theme and the print preview there.
+
+### Tests
+
+The tests run in an installed browser. This command runs all of them and shows the results:
+
+```
+test\run-tests.cmd
+```
+
+It uses the first installed browser of Edge, Chrome and Firefox. To select one, add `-Browser firefox`, for example, or `-Browser all` for every installed one. Add `-Min` to test the minified files. You can also open the `test/*-tests.html` pages directly.
+
+The tests for daylight saving time need a system time zone with Central European Time and fail otherwise.
 
 ## License
 
