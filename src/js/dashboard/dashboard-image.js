@@ -87,6 +87,10 @@ let imageDashboardPlugin = {
 				imageContentElement.style.backgroundImage = 'url("' + src.trim().replaceAll('\\', '\\\\').replaceAll('"', '\\"') + '")';
 			else
 				imageContentElement.style.backgroundImage = "";
+
+			SVG.setAccessibleName(
+				imageContentElement,
+				item.map?.length > 0 ? GraphicTools.getValueLabel(value) : ((item.title ?? "") + "").trim());
 		};
 		setImage(item._value);
 

@@ -499,6 +499,7 @@ function Plot(container, options) {
 					drawInAxisData(false);
 				if (secondaryAxisUsed || copyAxisEffective && primaryAxisUsed)
 					drawInAxisData(true);
+				updateAccessibleName();
 				updatePointerState();
 				updateCursor();
 				updateSeriesTooltip();
@@ -561,6 +562,7 @@ function Plot(container, options) {
 			drawLabels();
 			drawData();
 
+			updateAccessibleName();
 			updatePointerState();
 			updateCursor();
 			updateSeriesTooltip();
@@ -601,6 +603,29 @@ function Plot(container, options) {
 			seriesLabelPositions.clear();
 			updatePointerState();
 		}
+	}
+
+	// Names the plot by the last visible value of each series, as text for what the lines show.
+	function updateAccessibleName() {
+		let name = seriesList
+			.filter(series => !series.hidden)
+			.map(series => {
+				let text = GraphicTools.getValueLabel(
+					getLastVisibleValue(series),
+					series.secondary ? unit2 : unit);
+				let label = resolveLabelText(series);
+				return label ? label + ": " + text : text;
+			})
+			.join(", ");
+		SVG.setAccessibleName(svg.svg, name);
+	}
+
+	function getLastVisibleValue(series) {
+		let valueKey = series.valueKey ?? "value";
+		return series._values?.findLast(point => {
+			let time = getOffsetPointTime(series, point.time);
+			return time && time >= minTime && time <= maxTime && isNumber(point[valueKey]);
+		})?.[valueKey];
 	}
 
 	function setRedrawLock(lock) {

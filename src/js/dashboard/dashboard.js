@@ -760,7 +760,23 @@ function Dashboard(container, rootLayout, options) {
 			console.error("Unknown dashboard item type:", type);
 			addUnknown(container, item, options);
 		}
+		updateAccessibleName(item);
 		updateHighlightSelect(item);
+	}
+
+	// Makes an item with a title a group with that name for assistive technology.
+	function updateAccessibleName(item) {
+		if (!item._node)
+			return;
+		let name = ((item.title ?? "") + "").replace(/\s+/g, " ").trim();
+		if (name) {
+			item._node.setAttribute("role", "group");
+			item._node.setAttribute("aria-label", name);
+		}
+		else {
+			item._node.removeAttribute("role");
+			item._node.removeAttribute("aria-label");
+		}
 	}
 
 	// Gets a value indicating whether an item type is a layout type.
@@ -865,7 +881,8 @@ function Dashboard(container, rootLayout, options) {
 			"width": "9px",
 			"height": "9px",
 			"class": "link-icon",
-			"style": "float: right; margin: 4px;"
+			"style": "float: right; margin: 4px;",
+			"aria-hidden": "true"
 		});
 		SVG.create("path", icon, null, {
 			"d": "M1,0.6H8.4V8 M0.5,8.5L8.4,0.6",
@@ -905,12 +922,14 @@ function Dashboard(container, rootLayout, options) {
 		return titleElement;
 	}
 
-	// Updates the visibility of a placeholder title.
+	// Updates the visibility of a placeholder title and the accessible name of the item.
 	//
 	// titleElement: The title HTML element or its dummy replacement if no title was added.
 	// item: The item definitions that includes the current layout state.
 	// options: The current dashboard options.
 	function updateTitle(titleElement, item, options) {
+		updateAccessibleName(item);
+
 		// Don't use space for a placeholder title if the item is the only one in its row
 		// (placeholder titles can be used for vertical alignment with items next to it)
 		if (titleElement.style) {

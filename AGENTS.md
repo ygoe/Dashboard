@@ -90,6 +90,10 @@ The root layout is always treated as a `vertical` layout. Layout plugins recurse
 
 `src/js/util/` holds helpers: `graphictools.js` (`GraphicTools` – color blending/selection, text-color contrast, number/text formatting, font loading, the `SVG` helper), `timeformat.js` (`TimeFormat`), `timeinterval.js` (`TimeInterval`, DST-aware time stepping).
 
+### Accessible names
+
+The dashboard core makes each item with a title a group with that name (`role="group"`). A drawing is a single image (`role="img"`) that is named by its current values, set with `SVG.setAccessibleName()` whenever the values change; its axis labels and other texts are not accessible separately. A drawing without a value, such as a fixed symbol, is hidden from assistive technology. Items that show their content as text need no name. A new drawing component does the same; host pages also find items by these names in their tests.
+
 ### Data flow
 
 The dashboard core is data-agnostic. A **data manager** bridges items to a live source:

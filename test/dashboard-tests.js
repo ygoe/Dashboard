@@ -137,6 +137,158 @@ describe("vertical layout", () => {
 	});
 });
 
+// ==================== Accessible names ====================
+
+// Returns the accessibility attributes of the drawing or image of an item.
+function getImageName(item) {
+	let element = item._node.querySelector("svg:not(.link-icon), .image-content > span");
+	return {
+		role: element.getAttribute("role"),
+		label: element.getAttribute("aria-label"),
+		hidden: element.getAttribute("aria-hidden")
+	};
+}
+
+describe("accessible name", () => {
+	let currentTimeOverride = new Date("2024-07-10 12:00");
+	let createValues = (...values) =>
+		values.map((value, i) => ({ time: new Date(2024, 6, 10, 11, 10 * (i + 1)), value }));
+
+	let imageRows = [
+		["the value and unit of a gauge",
+			{ type: "gauge", options: { unit: "km/h", minValue: 0, maxValue: 100 }, _value: 48.5 },
+			"48.5 km/h"],
+		["a dash for a gauge without a value",
+			{ type: "gauge", options: { unit: "km/h", minValue: 0, maxValue: 100 } },
+			"–"],
+		["the value of a mapped symbol",
+			{ type: "symbol", options: { map: [{ min: 1, symbolName: "check" }] }, _value: 1 },
+			"1"],
+		["the value of a mapped image",
+			{ type: "image", map: [{ min: 1, src: "data:,1" }], _value: 1 },
+			"1"],
+		["the title of a fixed image",
+			{ type: "image", title: "Floor plan", src: "data:,1" },
+			"Floor plan"],
+		["each visible value of a pie chart with its share",
+			{
+				type: "piechart",
+				options: {
+					values: [
+						{ label: "Gas", _value: 30 },
+						{ label: "Coal", _value: 10, hidden: true },
+						{ label: "Solar", _value: 90 },
+						{ label: "Wind" }
+					]
+				}
+			},
+			"Gas: 30 (25 %), Solar: 90 (75 %), Wind: –"],
+		["the last value of each visible series of a plot with the unit of its axis",
+			{
+				type: "plot",
+				options: {
+					timeSpanSeconds: 3600,
+					unit: "W",
+					unit2: "V",
+					seriesList: [
+						{ label: "Power", _values: createValues(100, 250) },
+						{ label: "Voltage", secondary: true, _values: createValues(230, 231, null) },
+						{ label: "Hidden", hidden: true, _values: createValues(1) },
+						{ label: "Empty" }
+					]
+				}
+			},
+			"Power: 250 W, Voltage: 231 V, Empty: –"],
+		["the last value of a heatmap",
+			{
+				type: "heatmap",
+				options: {
+					rowCount: 1,
+					rowInterval: 86400,
+					columnInterval: 3600,
+					unit: "°C",
+					seriesList: [{ _values: createValues(20, 21.5) }]
+				}
+			},
+			"21.5 °C"]
+	];
+	for (let [description, item, expected] of imageRows) {
+		test(`is ${description}`, async ({ container }) => {
+			await runWithDashboard(container, [item], { currentTimeOverride }, () => {
+				assert.deepEqual(getImageName(item), { role: "img", label: expected, hidden: null });
+			});
+		});
+	}
+
+	for (let [description, item] of [
+		["a fixed symbol", { type: "symbol", options: { symbolName: "check" } }],
+		["a fixed image without a title", { type: "image", src: "data:,1" }]
+	]) {
+		test(`is missing for ${description}, which is hidden`, async ({ container }) => {
+			await runWithDashboard(container, [item], {}, () => {
+				assert.deepEqual(getImageName(item), { role: null, label: null, hidden: "true" });
+			});
+		});
+	}
+
+	test("keeps the cells of a heatmap with displayed values accessible", async ({ container }) => {
+		let options = {
+			rowCount: 1,
+			rowInterval: 86400,
+			columnInterval: 3600,
+			showValues: true,
+			seriesList: [{ _values: createValues(20) }]
+		};
+		let item = { type: "heatmap", options };
+
+		await runWithDashboard(container, [item], { currentTimeOverride }, () => {
+			assert.deepEqual(getImageName(item), { role: "group", label: "20", hidden: null });
+		});
+	});
+
+	test("follows a new value of a gauge and a plot", async ({ container }) => {
+		let gauge = { type: "gauge", options: { minValue: 0, maxValue: 100 }, _value: 1 };
+		let series = { label: "a", _values: createValues(1) };
+		let plot = { type: "plot", options: { timeSpanSeconds: 3600, seriesList: [series] } };
+
+		await runWithDashboard(container, [gauge, plot], { currentTimeOverride }, async () => {
+			gauge._value = 2;
+			gauge._update();
+			series._values = createValues(1, 2);
+			plot._update(series);
+
+			assert.equal(getImageName(gauge).label, "2", "gauge");
+			await waitUntil(() => getImageName(plot).label === "a: 2");
+		});
+	});
+
+	for (let type of ["value", "horizontal", "vertical"]) {
+		test(`of a ${type} item is its title`, async ({ container }) => {
+			let item = { type, title: "Living\nroom", items: [] };
+
+			await runWithDashboard(container, [item], {}, () => {
+				assert.equal(item._node.getAttribute("role"), "group", "role");
+				assert.equal(item._node.getAttribute("aria-label"), "Living room", "label");
+			});
+		});
+	}
+
+	test("of an item follows a changed title and disappears with it", async ({ container }) => {
+		let item = { type: "value", title: "a" };
+
+		await runWithDashboard(container, [item], {}, () => {
+			item.title = "b";
+			item._redraw();
+			assert.equal(item._node.getAttribute("aria-label"), "b", "after changing the title");
+
+			item.title = " ";
+			item._redraw();
+			assert.equal(item._node.hasAttribute("role"), false, "role with a placeholder title");
+			assert.equal(item._node.hasAttribute("aria-label"), false, "label with a placeholder title");
+		});
+	});
+});
+
 // ==================== Object methods ====================
 
 describe("addRelayoutHandler", () => {

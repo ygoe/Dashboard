@@ -179,6 +179,8 @@ function SymbolGraphic(container, options, value) {
 			actualBlink = true;
 
 		drawSymbol(symbolName);
+		// A symbol that no value is mapped to is only a decoration
+		SVG.setAccessibleName(svg.svg, map?.length > 0 ? GraphicTools.getValueLabel(value) : "");
 
 		if (actualBlink)
 			registerBlinking(instance);

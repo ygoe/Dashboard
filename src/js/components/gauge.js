@@ -68,6 +68,7 @@ function Gauge(container, options, value) {
 	// Sets the current value and updates the drawing.
 	this.setValue = newValue => {
 		value = isNumber(newValue) ? newValue : null;
+		updateAccessibleName();
 		movePointer();
 	};
 
@@ -147,6 +148,11 @@ function Gauge(container, options, value) {
 		updateStops();
 		drawScale();
 		drawPointer();
+		updateAccessibleName();
+	}
+
+	function updateAccessibleName() {
+		SVG.setAccessibleName(svg.svg, GraphicTools.getValueLabel(value, unit));
 	}
 
 	function updateStops() {

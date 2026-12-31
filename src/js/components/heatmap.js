@@ -233,6 +233,22 @@ function HeatMap(container, options) {
 		drawData();
 		if (showGrid)
 			drawGrid();
+		updateAccessibleName();
+	}
+
+	// Names the heat map by the last visible value of each series.
+	function updateAccessibleName() {
+		let name = seriesList
+			.map(series => {
+				let valueKey = series.valueKey ?? "value";
+				let lastValue = series._values?.findLast(value =>
+					value.time >= minTime && value.time < maxTime && isNumber(value[valueKey]));
+				let text = GraphicTools.getValueLabel(lastValue?.[valueKey], unit);
+				return series.label ? series.label + ": " + text : text;
+			})
+			.join(", ");
+		// Displayed values are text that must stay accessible, which the contents of an image are not
+		SVG.setAccessibleName(svg.svg, name, showValues ? "group" : "img");
 	}
 
 	function updateTime() {

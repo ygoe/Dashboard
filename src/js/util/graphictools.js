@@ -39,6 +39,24 @@ SVG.setAttribute = (element, name, value) => {
 	element.setAttributeNS(null, name, value);
 };
 
+// Sets the accessible name of an SVG drawing or another element that shows an image. The contents of
+// an image, such as axis labels, are not accessible separately.
+//
+// name: (string) The accessible name. If unset, the element is hidden from assistive technology.
+// role: (string) The role of the element. Default: "img".
+SVG.setAccessibleName = (element, name, role = "img") => {
+	if (name) {
+		element.setAttribute("role", role);
+		element.setAttribute("aria-label", name);
+		element.removeAttribute("aria-hidden");
+	}
+	else {
+		element.removeAttribute("role");
+		element.removeAttribute("aria-label");
+		element.setAttribute("aria-hidden", "true");
+	}
+};
+
 function GraphicTools() {
 }
 
@@ -411,6 +429,17 @@ function formatNumber(number, decimalDigits, significantDigits) {
 
 	return sign + intStr + decStr;
 }
+
+// Returns a value as text for an accessible name, or a dash if there is none.
+//
+// value: (any) The value. Numbers are rounded to 4 significant digits, like in the plot cursor.
+// unit: (string) The unit of the value. Optional.
+GraphicTools.getValueLabel = (value, unit) => {
+	if (value === undefined || value === null || value === "")
+		return "–";
+	let text = typeof value === "number" ? formatNumber(value, -6, 4) : String(value);
+	return unit ? text + " " + unit : text;
+};
 
 GraphicTools.parseNumber = str => {
 	if (typeof str !== "string" || str === "")

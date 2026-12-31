@@ -107,6 +107,21 @@ function PieChart(container, options) {
 		updateLabels();
 		drawLabels();
 		drawData();
+		updateAccessibleName();
+	}
+
+	function updateAccessibleName() {
+		let visibleValues = values.filter(value => !value.hidden);
+		let sum = visibleValues.reduce((sum, value) => sum + (value._value > 0 ? value._value : 0), 0);
+		let name = visibleValues
+			.map(value => {
+				let text = GraphicTools.getValueLabel(value._value);
+				if (value._value > 0)
+					text += ` (${Math.round(value._value / sum * 100)} %)`;
+				return value.label ? value.label + ": " + text : text;
+			})
+			.join(", ");
+		SVG.setAccessibleName(svg.svg, name);
 	}
 
 	function setRedrawLock(lock) {
